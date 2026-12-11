@@ -32,6 +32,7 @@
   var DATA = global.OPENCET_DATA;
   var GLOSSARY = global.CET_GLOSSARY || {};
   var LEMMA_MAP = global.CET_LEMMA_MAP || {};
+  var BEDTIME_TRACKS = global.BEDTIME_TRACKS || (DATA && DATA.bedtimeTracks) || [];
 
   var defaultState = {
     activeStage: 1,
@@ -48,6 +49,8 @@
     theme: 'light',
     showDrillTrans: false,
     revealedDrills: {},
+    revealedTranscripts: {},
+    bedtimeFinished: {},
     drillTransDefaultV2: true,
     autoSpeakWord: false,
     masteredWords: {},
@@ -88,6 +91,33 @@
   var activeAudio = null;
   var activeAudioTimer = null;
   var activeSpeakBtn = null;
+  var audioToastTimer = null;
+
+  var listenAudioEl = null;
+  var listenRuntime = {
+    activeId: null,
+    isPlaying: false,
+    currentTime: 0,
+    duration: 0,
+    rate: 1,
+    isSeeking: false
+  };
+
+  var bedtimeAudioEl = null;
+  var bedtimeRuntime = {
+    trackIdx: 0,
+    isPlaying: false,
+    currentTime: 0,
+    duration: 0,
+    rate: 1,
+    loopMode: 'sequential',
+    lyricsOpen: false,
+    sleepTimerMode: '0',
+    sleepRemainingSec: 0,
+    sleepInterval: null,
+    isSeeking: false,
+    renderedLyricsTrackId: ''
+  };
 
   function checkLocalStorageWritable() {
     try {
@@ -172,7 +202,27 @@
       ? merged.savedVocab.filter(function (v) { return typeof v === 'string' && v.length > 0; })
       : [];
     merged.theme = merged.theme === 'dark' ? 'dark' : 'light';
-    merged.revealedDrills = isPlainObject(merged.revealedDrills) ? merged.revealedDrills : {};
+    var cleanRevealed = {};
+    if (isPlainObject(merged.revealedDrills)) {
+      Object.keys(merged.revealedDrills).forEach(function (rk) {
+        if (merged.revealedDrills[rk] !== undefined) cleanRevealed[rk] = !!merged.revealedDrills[rk];
+      });
+    }
+    merged.revealedDrills = cleanRevealed;
+    var cleanTranscripts = {};
+    if (isPlainObject(merged.revealedTranscripts)) {
+      Object.keys(merged.revealedTranscripts).forEach(function (tk) {
+        if (merged.revealedTranscripts[tk] !== undefined) cleanTranscripts[tk] = !!merged.revealedTranscripts[tk];
+      });
+    }
+    merged.revealedTranscripts = cleanTranscripts;
+    var cleanBedtimeDone = {};
+    if (isPlainObject(merged.bedtimeFinished)) {
+      Object.keys(merged.bedtimeFinished).forEach(function (bk) {
+        if (merged.bedtimeFinished[bk]) cleanBedtimeDone[bk] = true;
+      });
+    }
+    merged.bedtimeFinished = cleanBedtimeDone;
     merged.autoSpeakWord = !!merged.autoSpeakWord;
     if (isPlainObject(raw) && raw.drillTransDefaultV2 !== true) {
       merged.showDrillTrans = false;
@@ -282,7 +332,7 @@
     var ckArr = Object.keys(st.checkItems || {}).filter(function (k) { return !!st.checkItems[k]; });
     var olArr = Object.keys(st.openLayers || {}).filter(function (k) { return !!st.openLayers[k]; });
     var ofArr = Object.keys(st.openFeynman || {}).filter(function (k) { return !!st.openFeynman[k]; });
-    var rdArr = Object.keys(st.revealedDrills || {}).filter(function (k) { return !!st.revealedDrills[k]; });
+    var bfArr = Object.keys(st.bedtimeFinished || {}).filter(function (k) { return !!st.bedtimeFinished[k]; });
 
     var sy = st.scrollYByStage || {};
     var compact = {
@@ -308,7 +358,21 @@
     if (ckArr.length > 0) compact.ck = ckArr;
     if (st.savedVocab && st.savedVocab.length > 0) compact.sv = st.savedVocab;
     if (st.drillAnswers && Object.keys(st.drillAnswers).length > 0) compact.da = st.drillAnswers;
-    if (rdArr.length > 0) compact.rd = rdArr;
+    if (st.revealedDrills && Object.keys(st.revealedDrills).length > 0) {
+      var rdCompact = {};
+      Object.keys(st.revealedDrills).forEach(function (rk) {
+        rdCompact[rk] = st.revealedDrills[rk] ? 1 : 0;
+      });
+      compact.rd = rdCompact;
+    }
+    if (st.revealedTranscripts && Object.keys(st.revealedTranscripts).length > 0) {
+      var rtCompact = {};
+      Object.keys(st.revealedTranscripts).forEach(function (tk) {
+        rtCompact[tk] = st.revealedTranscripts[tk] ? 1 : 0;
+      });
+      compact.rt = rtCompact;
+    }
+    if (bfArr.length > 0) compact.bf = bfArr;
     if (olArr.length > 0) compact.ol = olArr;
     if (ofArr.length > 0) compact.of = ofArr;
     if (st.autoSpeakWord) compact.as = 1;
@@ -379,6 +443,15 @@
       if (Array.isArray(c.sv)) out.savedVocab = c.sv.filter(function (w) { return typeof w === 'string'; });
       if (isPlainObject(c.da)) out.drillAnswers = c.da;
       if (Array.isArray(c.rd)) c.rd.forEach(function (k) { if (typeof k === 'string') out.revealedDrills[k] = true; });
+      else if (isPlainObject(c.rd)) {
+        Object.keys(c.rd).forEach(function (rk) { out.revealedDrills[rk] = !!c.rd[rk]; });
+      }
+      if (isPlainObject(c.rt)) {
+        Object.keys(c.rt).forEach(function (tk) { out.revealedTranscripts[tk] = !!c.rt[tk]; });
+      }
+      if (Array.isArray(c.bf)) {
+        c.bf.forEach(function (bk) { if (typeof bk === 'string' && bk) out.bedtimeFinished[bk] = true; });
+      }
       if (Array.isArray(c.ol)) c.ol.forEach(function (k) { if (typeof k === 'string') out.openLayers[k] = true; });
       if (Array.isArray(c.of)) c.of.forEach(function (k) { if (typeof k === 'string') out.openFeynman[k] = true; });
 
@@ -747,6 +820,43 @@
     }).join('') + '</div>';
   }
 
+  function showAudioToast(msg) {
+    var el = doc.getElementById('audioToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    if (audioToastTimer) global.clearTimeout(audioToastTimer);
+    audioToastTimer = global.setTimeout(function () {
+      el.hidden = true;
+    }, 2600);
+  }
+
+  function resolveAudioSrc(path) {
+    if (!path) return '';
+    var embedded = global.CET_EMBEDDED_AUDIO;
+    if (embedded && typeof embedded === 'object' && embedded[path]) {
+      return embedded[path];
+    }
+    return path;
+  }
+  global.resolveAudioSrc = resolveAudioSrc;
+
+  function formatAudioTime(sec) {
+    var s = Number(sec);
+    if (!isFinite(s) || s < 0) s = 0;
+    var total = Math.floor(s);
+    var mins = Math.floor(total / 60);
+    var rem = total % 60;
+    return pad2(mins) + ':' + pad2(rem);
+  }
+
+  function parseDurationLabel(label) {
+    if (!label || typeof label !== 'string') return 0;
+    var m = label.trim().match(/^(\d+):(\d{1,2})$/);
+    if (!m) return 0;
+    return Number(m[1]) * 60 + Number(m[2]);
+  }
+
   function clearSpeakState() {
     if (activeAudioTimer) {
       global.clearTimeout(activeAudioTimer);
@@ -772,6 +882,7 @@
   function speakWithSpeechSynthesis(cleanText, accent, triggerBtn) {
     if (!global.speechSynthesis || typeof global.SpeechSynthesisUtterance !== 'function') {
       if (triggerBtn) triggerBtn.classList.remove('is-speaking');
+      showAudioToast('当前设备暂不支持语音朗读');
       return;
     }
     try {
@@ -798,6 +909,8 @@
     accent = accent === 'uk' ? 'uk' : 'us';
 
     clearSpeakState();
+    pauseListeningAudio();
+    pauseBedtimeAudio();
     if (triggerBtn) {
       triggerBtn.classList.add('is-speaking');
       activeSpeakBtn = triggerBtn;
@@ -850,12 +963,756 @@
     speakWithSpeechSynthesis(cleanText, accent, triggerBtn);
   }
 
+  /* ================================================================
+     🎧 听力真题盲听播放器控制器（阶段二 & 阶段五 · 与睡前音频全页互斥）
+     ================================================================ */
+  function findAllListeningDrills() {
+    var s2List = (DATA && DATA.stage2 && DATA.stage2.sec2B && DATA.stage2.sec2B.drills) || [];
+    var s5List = (DATA && DATA.stage5 && DATA.stage5.sec5A && DATA.stage5.sec5A.drills) || [];
+    return [].concat(s2List, s5List);
+  }
+
+  function findListeningDrill(drillId) {
+    var list = findAllListeningDrills();
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].id === drillId) return list[i];
+    }
+    return null;
+  }
+
+  function syncListeningPlayerUI() {
+    var drills = findAllListeningDrills();
+    for (var i = 0; i < drills.length; i += 1) {
+      var dr = drills[i];
+      if (!dr.audioSrc) continue;
+      var playerBox = doc.querySelector('[data-listen-player="' + dr.id + '"]');
+      if (!playerBox) continue;
+
+      var isCurrent = listenRuntime.activeId === dr.id;
+      var isPlaying = isCurrent && listenRuntime.isPlaying;
+      var curSec = isCurrent ? listenRuntime.currentTime : 0;
+      var fallbackDur = parseDurationLabel(dr.durationLabel);
+      var durSec = (isCurrent && listenRuntime.duration > 0) ? listenRuntime.duration : fallbackDur;
+
+      playerBox.classList.toggle('is-playing', isPlaying);
+
+      var toggleBtn = playerBox.querySelector('[data-listen-toggle="' + dr.id + '"]');
+      if (toggleBtn) toggleBtn.textContent = isPlaying ? '⏸ 暂停' : '▶ 播放录音';
+
+      var timeEl = playerBox.querySelector('[data-listen-time="' + dr.id + '"]');
+      if (timeEl) timeEl.textContent = formatAudioTime(curSec) + ' / ' + formatAudioTime(durSec);
+
+      var seekEl = playerBox.querySelector('[data-listen-seek="' + dr.id + '"]');
+      if (seekEl && !listenRuntime.isSeeking) {
+        seekEl.value = String(durSec > 0 ? Math.min(1000, Math.max(0, Math.round((curSec / durSec) * 1000))) : 0);
+      }
+
+      var rateBtns = playerBox.querySelectorAll('[data-listen-rate]');
+      for (var r = 0; r < rateBtns.length; r += 1) {
+        var rVal = Number(rateBtns[r].getAttribute('data-listen-rate'));
+        rateBtns[r].classList.toggle('active', rVal === (listenRuntime.rate || 1));
+      }
+    }
+  }
+
+  function ensureListenAudio() {
+    if (listenAudioEl) return listenAudioEl;
+    if (typeof global.Audio !== 'function') return null;
+    listenAudioEl = new global.Audio();
+
+    listenAudioEl.onloadedmetadata = function () {
+      var d = Number(listenAudioEl.duration);
+      if (isFinite(d) && d > 0) {
+        listenRuntime.duration = d;
+        syncListeningPlayerUI();
+      }
+    };
+    listenAudioEl.ontimeupdate = function () {
+      var c = Number(listenAudioEl.currentTime);
+      var d = Number(listenAudioEl.duration);
+      if (isFinite(c) && c >= 0) listenRuntime.currentTime = c;
+      if (isFinite(d) && d > 0) listenRuntime.duration = d;
+      syncListeningPlayerUI();
+    };
+    listenAudioEl.onplaying = function () {
+      listenRuntime.isPlaying = true;
+      syncListeningPlayerUI();
+    };
+    listenAudioEl.onpause = function () {
+      listenRuntime.isPlaying = false;
+      syncListeningPlayerUI();
+    };
+    listenAudioEl.onended = function () {
+      listenRuntime.isPlaying = false;
+      listenRuntime.currentTime = 0;
+      syncListeningPlayerUI();
+    };
+    listenAudioEl.onerror = function () {
+      listenRuntime.isPlaying = false;
+      syncListeningPlayerUI();
+      showAudioToast('听力音频加载受限，请确认 audio/ 文件夹完整或使用离线单文件版');
+    };
+    return listenAudioEl;
+  }
+
+  function pauseListeningAudio() {
+    if (listenAudioEl) {
+      try { listenAudioEl.pause(); } catch (_e) {}
+    }
+    if (listenRuntime.isPlaying) {
+      listenRuntime.isPlaying = false;
+      syncListeningPlayerUI();
+    }
+  }
+
+  function startListeningDrill(drillId, fromStart) {
+    var drill = findListeningDrill(drillId);
+    if (!drill || !drill.audioSrc) return;
+
+    clearSpeakState();
+    pauseBedtimeAudio();
+
+    var audio = ensureListenAudio();
+    if (!audio) {
+      showAudioToast('当前浏览器暂不支持内置音频播放');
+      return;
+    }
+
+    var switched = listenRuntime.activeId !== drillId;
+    if (switched) {
+      listenRuntime.activeId = drillId;
+      listenRuntime.currentTime = 0;
+      listenRuntime.duration = parseDurationLabel(drill.durationLabel);
+      audio.src = resolveAudioSrc(drill.audioSrc);
+    }
+    if (switched || fromStart) {
+      listenRuntime.currentTime = 0;
+      try { audio.currentTime = 0; } catch (_e) {}
+    }
+    try { audio.playbackRate = listenRuntime.rate || 1; } catch (_e2) {}
+
+    listenRuntime.isPlaying = true;
+    syncListeningPlayerUI();
+
+    try {
+      var p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+          listenRuntime.isPlaying = false;
+          syncListeningPlayerUI();
+          showAudioToast('请再次点击播放录音按钮');
+        });
+      }
+    } catch (_e3) {
+      listenRuntime.isPlaying = false;
+      syncListeningPlayerUI();
+    }
+  }
+
+  function toggleListenDrill(drillId) {
+    if (listenRuntime.activeId === drillId && listenRuntime.isPlaying) {
+      pauseListeningAudio();
+      return;
+    }
+    startListeningDrill(drillId, false);
+  }
+
+  function nudgeListenDrill(drillId, deltaSec) {
+    var drill = findListeningDrill(drillId);
+    if (!drill || !drill.audioSrc) return;
+    if (listenRuntime.activeId !== drillId) {
+      startListeningDrill(drillId, true);
+      return;
+    }
+    var audio = ensureListenAudio();
+    var fallbackDur = parseDurationLabel(drill.durationLabel);
+    var dur = listenRuntime.duration > 0 ? listenRuntime.duration : fallbackDur;
+    var cur = audio && isFinite(Number(audio.currentTime)) ? Number(audio.currentTime) : listenRuntime.currentTime;
+    var next = Math.max(0, dur > 0 ? Math.min(dur, cur + deltaSec) : cur + deltaSec);
+    listenRuntime.currentTime = next;
+    if (audio) {
+      try { audio.currentTime = next; } catch (_e) {}
+    }
+    syncListeningPlayerUI();
+  }
+
+  function replayListenDrill(drillId) {
+    startListeningDrill(drillId, true);
+  }
+
+  function seekListenDrill(drillId, sliderVal) {
+    var drill = findListeningDrill(drillId);
+    if (!drill || !drill.audioSrc) return;
+    var audio = ensureListenAudio();
+    if (!audio) return;
+
+    if (listenRuntime.activeId !== drillId) {
+      listenRuntime.activeId = drillId;
+      listenRuntime.duration = parseDurationLabel(drill.durationLabel);
+      audio.src = resolveAudioSrc(drill.audioSrc);
+    }
+    var dur = (isFinite(Number(audio.duration)) && Number(audio.duration) > 0)
+      ? Number(audio.duration)
+      : (listenRuntime.duration || parseDurationLabel(drill.durationLabel));
+    if (dur > 0) {
+      var pct = Math.max(0, Math.min(1000, Number(sliderVal) || 0)) / 1000;
+      var targetSec = pct * dur;
+      listenRuntime.currentTime = targetSec;
+      try { audio.currentTime = targetSec; } catch (_e) {}
+      syncListeningPlayerUI();
+    }
+  }
+
+  function setListenRate(rateVal) {
+    var r = Number(rateVal) || 1;
+    listenRuntime.rate = r;
+    if (listenAudioEl) {
+      try { listenAudioEl.playbackRate = r; } catch (_e) {}
+    }
+    syncListeningPlayerUI();
+  }
+
+  /* ================================================================
+     🌙 睡前磨耳朵 5 轨连播播放器 + 睡眠定时 + MediaSession
+     ================================================================ */
+  function getBedtimeTrack(idx) {
+    if (!BEDTIME_TRACKS || BEDTIME_TRACKS.length === 0) return null;
+    var n = BEDTIME_TRACKS.length;
+    var safeIdx = ((Number(idx) || 0) % n + n) % n;
+    return BEDTIME_TRACKS[safeIdx];
+  }
+
+  function updateBedtimeMediaSession(track) {
+    try {
+      if (!global.navigator || !('mediaSession' in global.navigator) || !global.navigator.mediaSession) return;
+      var ms = global.navigator.mediaSession;
+      if (track && typeof global.MediaMetadata === 'function') {
+        ms.metadata = new global.MediaMetadata({
+          title: track.title,
+          artist: 'OpenCET · 睡前磨耳朵',
+          album: 'OpenCET 四六级双语真人语音专辑'
+        });
+      }
+      ms.playbackState = bedtimeRuntime.isPlaying ? 'playing' : 'paused';
+      var handlers = {
+        play: function () {
+          if (!bedtimeRuntime.isPlaying) toggleBedtimePlayPause();
+        },
+        pause: function () {
+          if (bedtimeRuntime.isPlaying) pauseBedtimeAudio();
+        },
+        previoustrack: function () {
+          stepBedtimeTrack(-1);
+        },
+        nexttrack: function () {
+          stepBedtimeTrack(1);
+        }
+      };
+      Object.keys(handlers).forEach(function (actionName) {
+        try {
+          if (typeof ms.setActionHandler === 'function') {
+            ms.setActionHandler(actionName, handlers[actionName]);
+          }
+        } catch (_e2) {}
+      });
+    } catch (_e) {}
+  }
+
+  function updateBedtimeTimeAndSeekUI() {
+    var track = getBedtimeTrack(bedtimeRuntime.trackIdx);
+    var curEl = doc.getElementById('bedtimeCurrentTime');
+    var totEl = doc.getElementById('bedtimeTotalTime');
+    var seekEl = doc.getElementById('bedtimeSeekbar');
+    var durSec = bedtimeRuntime.duration > 0
+      ? bedtimeRuntime.duration
+      : parseDurationLabel(track ? track.durationLabel : '');
+
+    if (curEl) curEl.textContent = formatAudioTime(bedtimeRuntime.currentTime);
+    if (totEl) totEl.textContent = formatAudioTime(durSec);
+    if (seekEl && !bedtimeRuntime.isSeeking) {
+      var val = durSec > 0 ? Math.min(1000, Math.max(0, Math.round((bedtimeRuntime.currentTime / durSec) * 1000))) : 0;
+      seekEl.value = String(val);
+    }
+  }
+
+  function updateBedtimeTimerUI() {
+    var pill = doc.getElementById('bedtimeSleepCountdown');
+    var mode = bedtimeRuntime.sleepTimerMode || '0';
+    if (pill) {
+      if (mode === 'track') {
+        pill.textContent = '⏳ 播完本首自动停';
+        pill.hidden = false;
+      } else if (mode === '10' || mode === '20' || mode === '30') {
+        pill.textContent = '⏳ 剩余 ' + formatAudioTime(bedtimeRuntime.sleepRemainingSec) + ' 自动停';
+        pill.hidden = false;
+      } else {
+        pill.textContent = '';
+        pill.hidden = true;
+      }
+    }
+
+    var timerGroup = doc.getElementById('bedtimeTimerGroup');
+    if (timerGroup) {
+      var btns = timerGroup.querySelectorAll('[data-sleep-timer]');
+      for (var i = 0; i < btns.length; i += 1) {
+        btns[i].classList.toggle('active', btns[i].getAttribute('data-sleep-timer') === mode);
+      }
+    }
+  }
+
+  function renderBedtimeUI() {
+    var tracks = BEDTIME_TRACKS || [];
+    var track = getBedtimeTrack(bedtimeRuntime.trackIdx);
+    var headerBtn = doc.getElementById('btnBedtimePlayer');
+    if (headerBtn) {
+      headerBtn.classList.toggle('is-playing', bedtimeRuntime.isPlaying);
+      headerBtn.textContent = bedtimeRuntime.isPlaying ? '🌙 磨耳朵播放中' : '🌙 睡前磨耳朵';
+    }
+
+    if (!track) return;
+
+    var statusBadge = doc.getElementById('bedtimeStatusBadge');
+    if (statusBadge) {
+      statusBadge.textContent = bedtimeRuntime.isPlaying
+        ? ('正在播放 · ' + (bedtimeRuntime.rate || 1) + 'x')
+        : '5 轨真人语音 · 离线可播';
+    }
+
+    var kickerEl = doc.getElementById('bedtimeNowKicker');
+    if (kickerEl) {
+      kickerEl.textContent = (bedtimeRuntime.isPlaying ? '正在播放音轨 ' : '准备就绪 · 音轨 ') + (bedtimeRuntime.trackIdx + 1) + ' / ' + tracks.length;
+    }
+
+    var titleEl = doc.getElementById('bedtimeTrackTitle');
+    if (titleEl) titleEl.textContent = track.title;
+
+    var subEl = doc.getElementById('bedtimeTrackSubtitle');
+    if (subEl) subEl.textContent = track.subtitle;
+
+    var playBtn = doc.getElementById('btnBedtimePlayPause');
+    if (playBtn) playBtn.textContent = bedtimeRuntime.isPlaying ? '⏸ 暂停磨耳朵' : '▶ 开始磨耳朵';
+
+    var rateGroup = doc.getElementById('bedtimeRateGroup');
+    if (rateGroup) {
+      var rBtns = rateGroup.querySelectorAll('[data-bedtime-rate]');
+      for (var r = 0; r < rBtns.length; r += 1) {
+        rBtns[r].classList.toggle('active', Number(rBtns[r].getAttribute('data-bedtime-rate')) === (bedtimeRuntime.rate || 1));
+      }
+    }
+
+    var loopBtn = doc.getElementById('btnBedtimeLoopMode');
+    if (loopBtn) {
+      var isSingle = bedtimeRuntime.loopMode === 'single';
+      loopBtn.textContent = isSingle ? '🔂 单曲循环' : '🔁 顺序连播';
+      loopBtn.classList.toggle('active', isSingle);
+    }
+
+    var darkBtn = doc.getElementById('btnBedtimeDarkToggle');
+    if (darkBtn) {
+      var isDark = state.theme === 'dark';
+      darkBtn.textContent = isDark ? '☀️ 切回亮色' : '🌙 切暗色护眼';
+      darkBtn.classList.toggle('active', isDark);
+    }
+
+    var lyricsBtn = doc.getElementById('btnBedtimeToggleLyrics');
+    var lyricsBox = doc.getElementById('bedtimeLyricsBox');
+    if (lyricsBtn) {
+      lyricsBtn.textContent = bedtimeRuntime.lyricsOpen ? '🙈 收起同步文字' : '📜 展开同步文字';
+      lyricsBtn.setAttribute('aria-expanded', bedtimeRuntime.lyricsOpen ? 'true' : 'false');
+      lyricsBtn.classList.toggle('active', bedtimeRuntime.lyricsOpen);
+    }
+    if (lyricsBox) lyricsBox.hidden = !bedtimeRuntime.lyricsOpen;
+
+    var lyricsList = doc.getElementById('bedtimeLyricsList');
+    if (lyricsList && bedtimeRuntime.renderedLyricsTrackId !== track.id) {
+      bedtimeRuntime.renderedLyricsTrackId = track.id;
+      var lRows = Array.isArray(track.lyrics) ? track.lyrics : [];
+      lyricsList.innerHTML = lRows.map(function (row) {
+        return '<div class="bedtime-lyric-row">' +
+          '<div class="bi-en">' + annotateEnglish(row.en) + '</div>' +
+          '<div class="bi-zh">' + escapeHtml(row.zh) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    var playlistEl = doc.getElementById('bedtimePlaylist');
+    if (playlistEl) {
+      playlistEl.innerHTML = tracks.map(function (tr, i) {
+        var activeCls = i === bedtimeRuntime.trackIdx ? ' is-active' : '';
+        var isPlayingThis = i === bedtimeRuntime.trackIdx && bedtimeRuntime.isPlaying;
+        var isDone = !!(state.bedtimeFinished && state.bedtimeFinished[tr.id]);
+        var tagHtml = '';
+        if (isPlayingThis) {
+          tagHtml = '<span class="bedtime-track-tag is-playing">▶ 播放中</span>';
+        } else if (isDone) {
+          tagHtml = '<span class="bedtime-track-tag is-done">✓ 已听完</span>';
+        }
+        return '<button type="button" class="bedtime-track-item' + activeCls + '" data-bedtime-idx="' + i + '">' +
+          '<div class="bedtime-track-left">' +
+            '<div class="bedtime-track-name">' + escapeHtml(tr.title) + '</div>' +
+            '<div class="bedtime-track-sub">' + escapeHtml(tr.subtitle) + '</div>' +
+          '</div>' +
+          '<div class="bedtime-track-right">' +
+            '<span class="bedtime-track-dur">' + escapeHtml(tr.durationLabel || '00:00') + '</span>' +
+            tagHtml +
+          '</div>' +
+        '</button>';
+      }).join('');
+    }
+
+    updateBedtimeTimeAndSeekUI();
+    updateBedtimeTimerUI();
+  }
+
+  function clearBedtimeSleepTimer() {
+    if (bedtimeRuntime.sleepInterval) {
+      global.clearInterval(bedtimeRuntime.sleepInterval);
+      bedtimeRuntime.sleepInterval = null;
+    }
+    bedtimeRuntime.sleepTimerMode = '0';
+    bedtimeRuntime.sleepRemainingSec = 0;
+  }
+
+  function setBedtimeSleepTimer(mode) {
+    clearBedtimeSleepTimer();
+    var m = String(mode || '0');
+    bedtimeRuntime.sleepTimerMode = m;
+    if (m === '10' || m === '20' || m === '30') {
+      bedtimeRuntime.sleepRemainingSec = Number(m) * 60;
+      bedtimeRuntime.sleepInterval = global.setInterval(function () {
+        bedtimeRuntime.sleepRemainingSec -= 1;
+        if (bedtimeRuntime.sleepRemainingSec <= 0) {
+          clearBedtimeSleepTimer();
+          if (bedtimeAudioEl) {
+            try {
+              bedtimeAudioEl.muted = true;
+              bedtimeAudioEl.pause();
+            } catch (_e) {}
+          }
+          bedtimeRuntime.isPlaying = false;
+          renderBedtimeUI();
+          updateBedtimeMediaSession(getBedtimeTrack(bedtimeRuntime.trackIdx));
+          setProgressFeedback('bedtimeFeedback', '🌙 睡前定时已到点，已自动暂停并静音。', false);
+          showAudioToast('🌙 睡前定时时间到，已自动暂停播放，晚安');
+          return;
+        }
+        updateBedtimeTimerUI();
+      }, 1000);
+    }
+    updateBedtimeTimerUI();
+  }
+
+  function ensureBedtimeAudio() {
+    if (bedtimeAudioEl) return bedtimeAudioEl;
+    if (typeof global.Audio !== 'function') return null;
+    bedtimeAudioEl = new global.Audio();
+
+    bedtimeAudioEl.onloadedmetadata = function () {
+      var d = Number(bedtimeAudioEl.duration);
+      if (isFinite(d) && d > 0) {
+        bedtimeRuntime.duration = d;
+        updateBedtimeTimeAndSeekUI();
+      }
+    };
+    bedtimeAudioEl.ontimeupdate = function () {
+      var c = Number(bedtimeAudioEl.currentTime);
+      var d = Number(bedtimeAudioEl.duration);
+      if (isFinite(c) && c >= 0) bedtimeRuntime.currentTime = c;
+      if (isFinite(d) && d > 0) bedtimeRuntime.duration = d;
+      updateBedtimeTimeAndSeekUI();
+    };
+    bedtimeAudioEl.onplaying = function () {
+      bedtimeRuntime.isPlaying = true;
+      renderBedtimeUI();
+      updateBedtimeMediaSession(getBedtimeTrack(bedtimeRuntime.trackIdx));
+    };
+    bedtimeAudioEl.onpause = function () {
+      bedtimeRuntime.isPlaying = false;
+      renderBedtimeUI();
+      updateBedtimeMediaSession(getBedtimeTrack(bedtimeRuntime.trackIdx));
+    };
+    bedtimeAudioEl.onended = function () {
+      var tracks = BEDTIME_TRACKS || [];
+      var curTrack = getBedtimeTrack(bedtimeRuntime.trackIdx);
+      if (curTrack) {
+        if (!isPlainObject(state.bedtimeFinished)) state.bedtimeFinished = {};
+        state.bedtimeFinished[curTrack.id] = true;
+        saveState({ flash: false });
+        if (state.activeStage === 4) renderStage4();
+        else if (state.activeStage === 5) renderStage5();
+      }
+
+      if (bedtimeRuntime.sleepTimerMode === 'track') {
+        clearBedtimeSleepTimer();
+        if (bedtimeAudioEl) {
+          try {
+            bedtimeAudioEl.muted = true;
+            bedtimeAudioEl.pause();
+          } catch (_e) {}
+        }
+        bedtimeRuntime.isPlaying = false;
+        bedtimeRuntime.currentTime = 0;
+        renderBedtimeUI();
+        updateBedtimeMediaSession(curTrack);
+        setProgressFeedback('bedtimeFeedback', '🌙 本首已播完，睡前定时已自动暂停。', false);
+        showAudioToast('🌙 本首播完，睡前定时已自动暂停，晚安');
+        return;
+      }
+
+      if (bedtimeRuntime.loopMode === 'single') {
+        playBedtimeTrack(bedtimeRuntime.trackIdx, true);
+        return;
+      }
+
+      if (bedtimeRuntime.trackIdx < tracks.length - 1) {
+        playBedtimeTrack(bedtimeRuntime.trackIdx + 1, true);
+      } else {
+        bedtimeRuntime.isPlaying = false;
+        bedtimeRuntime.currentTime = 0;
+        renderBedtimeUI();
+        updateBedtimeMediaSession(curTrack);
+        setProgressFeedback('bedtimeFeedback', '🌙 5 轨睡前磨耳朵已全部播完，好好休息，晚安！', false);
+        showAudioToast('🌙 睡前磨耳朵 5 轨已全部播完，晚安！');
+      }
+    };
+    bedtimeAudioEl.onerror = function () {
+      bedtimeRuntime.isPlaying = false;
+      renderBedtimeUI();
+      setProgressFeedback('bedtimeFeedback', '睡前音频加载受限，请确认 audio/ 完整或使用离线单文件版。', true);
+    };
+    return bedtimeAudioEl;
+  }
+
+  function pauseBedtimeAudio() {
+    if (bedtimeAudioEl) {
+      try { bedtimeAudioEl.pause(); } catch (_e) {}
+    }
+    if (bedtimeRuntime.isPlaying) {
+      bedtimeRuntime.isPlaying = false;
+      renderBedtimeUI();
+      updateBedtimeMediaSession(getBedtimeTrack(bedtimeRuntime.trackIdx));
+    }
+  }
+
+  function playBedtimeTrack(idx, autoPlay) {
+    var tracks = BEDTIME_TRACKS || [];
+    if (tracks.length === 0) return;
+    var n = tracks.length;
+    var safeIdx = ((Number(idx) || 0) % n + n) % n;
+    var track = tracks[safeIdx];
+
+    bedtimeRuntime.trackIdx = safeIdx;
+    bedtimeRuntime.currentTime = 0;
+    bedtimeRuntime.duration = parseDurationLabel(track.durationLabel);
+    setProgressFeedback('bedtimeFeedback', '', false);
+
+    if (!autoPlay) {
+      if (bedtimeAudioEl) {
+        try { bedtimeAudioEl.pause(); } catch (_e) {}
+      }
+      bedtimeRuntime.isPlaying = false;
+      renderBedtimeUI();
+      updateBedtimeMediaSession(track);
+      return;
+    }
+
+    clearSpeakState();
+    pauseListeningAudio();
+
+    var audio = ensureBedtimeAudio();
+    if (!audio) {
+      showAudioToast('当前浏览器暂不支持内置音频播放');
+      return;
+    }
+
+    audio.muted = false;
+    audio.src = resolveAudioSrc(track.audioSrc);
+    try { audio.currentTime = 0; } catch (_e2) {}
+    try { audio.playbackRate = bedtimeRuntime.rate || 1; } catch (_e3) {}
+    bedtimeRuntime.isPlaying = true;
+    renderBedtimeUI();
+    updateBedtimeMediaSession(track);
+
+    try {
+      var p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+          bedtimeRuntime.isPlaying = false;
+          renderBedtimeUI();
+          setProgressFeedback('bedtimeFeedback', '请再次点击「开始磨耳朵」开始播放。', false);
+        });
+      }
+    } catch (_e4) {
+      bedtimeRuntime.isPlaying = false;
+      renderBedtimeUI();
+    }
+  }
+
+  function toggleBedtimePlayPause() {
+    if (bedtimeRuntime.isPlaying) {
+      pauseBedtimeAudio();
+      return;
+    }
+    var track = getBedtimeTrack(bedtimeRuntime.trackIdx);
+    if (!track) return;
+    clearSpeakState();
+    pauseListeningAudio();
+
+    var audio = ensureBedtimeAudio();
+    if (!audio) {
+      showAudioToast('当前浏览器暂不支持内置音频播放');
+      return;
+    }
+
+    audio.muted = false;
+    if (!audio.src) {
+      playBedtimeTrack(bedtimeRuntime.trackIdx, true);
+      return;
+    }
+    try { audio.playbackRate = bedtimeRuntime.rate || 1; } catch (_e) {}
+    bedtimeRuntime.isPlaying = true;
+    renderBedtimeUI();
+    updateBedtimeMediaSession(track);
+    try {
+      var p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+          bedtimeRuntime.isPlaying = false;
+          renderBedtimeUI();
+        });
+      }
+    } catch (_e2) {
+      bedtimeRuntime.isPlaying = false;
+      renderBedtimeUI();
+    }
+  }
+
+  function stepBedtimeTrack(delta) {
+    var tracks = BEDTIME_TRACKS || [];
+    if (tracks.length === 0) return;
+    playBedtimeTrack(bedtimeRuntime.trackIdx + delta, true);
+  }
+
+  function seekBedtimeTrack(sliderVal) {
+    var track = getBedtimeTrack(bedtimeRuntime.trackIdx);
+    if (!track) return;
+    var audio = ensureBedtimeAudio();
+    var dur = (audio && isFinite(Number(audio.duration)) && Number(audio.duration) > 0)
+      ? Number(audio.duration)
+      : (bedtimeRuntime.duration || parseDurationLabel(track.durationLabel));
+    if (dur > 0) {
+      var pct = Math.max(0, Math.min(1000, Number(sliderVal) || 0)) / 1000;
+      var targetSec = pct * dur;
+      bedtimeRuntime.currentTime = targetSec;
+      if (audio) {
+        if (!audio.src) audio.src = resolveAudioSrc(track.audioSrc);
+        try { audio.currentTime = targetSec; } catch (_e) {}
+      }
+      updateBedtimeTimeAndSeekUI();
+    }
+  }
+
+  function setBedtimeRate(rateVal) {
+    var r = Number(rateVal) || 1;
+    bedtimeRuntime.rate = r;
+    if (bedtimeAudioEl) {
+      try { bedtimeAudioEl.playbackRate = r; } catch (_e) {}
+    }
+    renderBedtimeUI();
+  }
+
+  function toggleBedtimeLoopMode() {
+    bedtimeRuntime.loopMode = bedtimeRuntime.loopMode === 'single' ? 'sequential' : 'single';
+    renderBedtimeUI();
+  }
+
+  function toggleBedtimeLyrics() {
+    bedtimeRuntime.lyricsOpen = !bedtimeRuntime.lyricsOpen;
+    renderBedtimeUI();
+  }
+
+  function openBedtimeModal(trackIdx) {
+    if (typeof trackIdx === 'number') {
+      playBedtimeTrack(trackIdx, false);
+    } else {
+      renderBedtimeUI();
+    }
+    var overlay = doc.getElementById('bedtimeOverlay');
+    if (!overlay) return;
+    overlay.hidden = false;
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeBedtimeModal() {
+    var overlay = doc.getElementById('bedtimeOverlay');
+    if (!overlay) return;
+    overlay.hidden = true;
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function isDrillTransShown(id, subIds) {
+    if (state.showDrillTrans) return true;
+    if (state.revealedDrills && state.revealedDrills[id] !== undefined) {
+      return !!state.revealedDrills[id];
+    }
+    if (Array.isArray(subIds) && subIds.length > 0) {
+      for (var i = 0; i < subIds.length; i += 1) {
+        if (!state.drillAnswers || state.drillAnswers[subIds[i]] === undefined) return false;
+      }
+      return true;
+    }
+    return !!(state.drillAnswers && state.drillAnswers[id] !== undefined);
+  }
+
+  function isTranscriptShown(drill) {
+    if (!drill || !drill.audioSrc) return true;
+    if (state.revealedTranscripts && state.revealedTranscripts[drill.id] !== undefined) {
+      return !!state.revealedTranscripts[drill.id];
+    }
+    return !!(state.drillAnswers && state.drillAnswers[drill.id] !== undefined);
+  }
+
+  function renderListeningPlayerHtml(drill) {
+    var isCurrent = listenRuntime.activeId === drill.id;
+    var isPlaying = isCurrent && listenRuntime.isPlaying;
+    var curSec = isCurrent ? listenRuntime.currentTime : 0;
+    var fallbackDur = parseDurationLabel(drill.durationLabel);
+    var durSec = (isCurrent && listenRuntime.duration > 0) ? listenRuntime.duration : fallbackDur;
+    var seekVal = durSec > 0 ? Math.min(1000, Math.max(0, Math.round((curSec / durSec) * 1000))) : 0;
+    var rate = listenRuntime.rate || 1;
+    var idEsc = escapeHtml(drill.id);
+
+    return '' +
+      '<div class="listen-player' + (isPlaying ? ' is-playing' : '') + ' no-print" data-listen-player="' + idEsc + '">' +
+        '<div class="listen-player-top">' +
+          '<button type="button" class="listen-play-btn" data-listen-toggle="' + idEsc + '" aria-label="播放或暂停听力录音">' + (isPlaying ? '⏸ 暂停' : '▶ 播放录音') + '</button>' +
+          '<button type="button" class="mini-btn listen-ctrl-btn" data-listen-back="' + idEsc + '" title="倒退 5 秒">↺ -5s</button>' +
+          '<button type="button" class="mini-btn listen-ctrl-btn" data-listen-replay="' + idEsc + '" title="从头重听本题">🔁 重听本题</button>' +
+          '<span class="listen-time" data-listen-time="' + idEsc + '">' + formatAudioTime(curSec) + ' / ' + formatAudioTime(durSec) + '</span>' +
+        '</div>' +
+        '<div class="listen-seek-row">' +
+          '<input type="range" class="listen-seekbar" data-listen-seek="' + idEsc + '" min="0" max="1000" value="' + seekVal + '" aria-label="听力进度条">' +
+        '</div>' +
+        '<div class="listen-speed-row">' +
+          '<div class="listen-speed-group">' +
+            '<span class="listen-speed-label">语速</span>' +
+            '<button type="button" class="mini-btn listen-rate-btn' + (rate === 0.85 ? ' active' : '') + '" data-listen-rate="0.85">0.85x</button>' +
+            '<button type="button" class="mini-btn listen-rate-btn' + (rate === 1 ? ' active' : '') + '" data-listen-rate="1">1.0x</button>' +
+            '<button type="button" class="mini-btn listen-rate-btn' + (rate === 1.15 ? ' active' : '') + '" data-listen-rate="1.15">1.15x</button>' +
+          '</div>' +
+          '<span class="listen-speed-label">🎧 真题语速盲听 · 真人语音</span>' +
+        '</div>' +
+      '</div>';
+  }
+
   function renderDrillCard(drill) {
     var chosen = state.drillAnswers[drill.id];
     var answered = chosen !== undefined;
-    var revealed = !!(state.revealedDrills && state.revealedDrills[drill.id]);
-    var showTrans = state.showDrillTrans || revealed || answered;
+    var showTrans = isDrillTransShown(drill.id);
     var transCls = showTrans ? '' : ' is-hidden-trans';
+    var isListening = !!drill.audioSrc;
+    var showTranscript = isTranscriptShown(drill);
+    var transcriptCls = showTranscript ? '' : ' is-hidden-transcript';
 
     var passageHtml = '';
     if (drill.passageEn) {
@@ -863,6 +1720,44 @@
         '<div class="bi-en">' + annotateEnglish(drill.passageEn) + '</div>' +
         '<div class="bi-zh drill-trans-target' + transCls + '">' + escapeHtml(drill.passageZh) + '</div>' +
       '</div>';
+    } else if (isListening) {
+      var transcriptLinesHtml = '';
+      if (Array.isArray(drill.transcript) && drill.transcript.length > 0) {
+        transcriptLinesHtml = drill.transcript.map(function (line) {
+          return '<div class="transcript-line' + (line.isKey ? ' is-key' : '') + '">' +
+            '<div class="bi-en">' +
+              '<span class="transcript-speaker">' + escapeHtml(line.speaker) + ':</span>' +
+              annotateEnglish(line.en) +
+              (line.isKey ? '<span class="transcript-key-badge">考点关键句</span>' : '') +
+            '</div>' +
+            '<div class="bi-zh drill-trans-target' + transCls + '">' + escapeHtml(line.zh) + '</div>' +
+          '</div>';
+        }).join('');
+      } else if (drill.audioCueEn) {
+        transcriptLinesHtml = '<div class="transcript-line is-key">' +
+          '<div class="bi-en">' + annotateEnglish(drill.audioCueEn) + '</div>' +
+          '<div class="bi-zh drill-trans-target' + transCls + '">' + escapeHtml(drill.audioCueZh) + '</div>' +
+        '</div>';
+      }
+
+      var transToggleBtnHtml = (!answered && !state.showDrillTrans)
+        ? '<button type="button" class="mini-btn' + (showTrans ? ' is-shown' : '') + '" data-toggle-drill-trans="' + escapeHtml(drill.id) + '">' + (showTrans ? '🙈 隐藏本题译文' : '👁️ 查看本题中文译文') + '</button>'
+        : '';
+
+      passageHtml = renderListeningPlayerHtml(drill) +
+        '<div class="listen-blind-hint no-print">' +
+          (answered
+            ? '✅ 已作答：下方已自动展开完整英文听力原文（绿框为出题关键句）、中文译文与逐项解析，可边重播音频边对照精听。'
+            : '🎧 真盲听实战：默认已隐藏听力英文原文、英文提问与选项中文译文。请先播录音并纵扫下方 A/B/C/D 选项差异（点虚线单词可查生词），选定答案后自动展开原文精讲。') +
+        '</div>' +
+        '<div class="listen-toggle-row no-print">' +
+          '<button type="button" class="mini-btn' + (showTranscript ? ' is-shown' : '') + '" data-toggle-transcript="' + escapeHtml(drill.id) + '">' + (showTranscript ? '🙈 收起听力原文与提问' : '📜 查看听力英文原文与提问') + '</button>' +
+          transToggleBtnHtml +
+        '</div>' +
+        '<div class="listen-transcript-box' + transcriptCls + '">' +
+          '<div class="listen-transcript-head">📜 完整听力原文（绿框高亮为转折/出题关键句）</div>' +
+          transcriptLinesHtml +
+        '</div>';
     } else if (drill.audioCueEn) {
       passageHtml = '<div class="drill-passage-box">' +
         '<div class="bi-en">' + annotateEnglish(drill.audioCueEn) + '</div>' +
@@ -885,9 +1780,11 @@
       '</button>';
     }
 
-    var drillTransBtnHtml = (!answered && !state.showDrillTrans)
-      ? '<button type="button" class="mini-btn drill-trans-btn' + (revealed ? ' active' : '') + '" data-toggle-drill-trans="' + escapeHtml(drill.id) + '">' + (revealed ? '🙈 隐藏本题译文' : '👁️ 点击查看本题译文') + '</button>'
+    var drillTransBtnHtml = (!isListening && !answered && !state.showDrillTrans)
+      ? '<button type="button" class="mini-btn drill-trans-btn' + (showTrans ? ' active' : '') + '" data-toggle-drill-trans="' + escapeHtml(drill.id) + '">' + (showTrans ? '🙈 隐藏本题译文' : '👁️ 点击查看本题译文') + '</button>'
       : '';
+
+    var questionBoxCls = 'drill-question-box' + (isListening ? transcriptCls : '');
 
     return '<div class="drill-card" id="drill-' + escapeHtml(drill.id) + '">' +
       '<div class="drill-head-row">' +
@@ -898,8 +1795,8 @@
         '</div>' +
       '</div>' +
       passageHtml +
-      '<div class="drill-question-box">' +
-        '<div class="drill-question-en">' + annotateEnglish(drill.questionEn) + '</div>' +
+      '<div class="' + questionBoxCls + '">' +
+        '<div class="drill-question-en">' + (isListening ? 'Question: ' : '') + annotateEnglish(drill.questionEn) + '</div>' +
         '<div class="bi-zh drill-trans-target' + transCls + '">' + escapeHtml(drill.questionZh) + '</div>' +
       '</div>' +
       '<div class="option-list">' + optionsHtml + '</div>' +
@@ -1146,6 +2043,10 @@
         '</div>' +
       '</div>';
     });
+    if (Array.isArray(s2b.drills) && s2b.drills.length > 0) {
+      html += '<h4 class="sub-heading">🎧 听力真题盲听实战（长对话 + 学术讲座｜默认隐藏原文与提问）</h4>' +
+        s2b.drills.map(renderDrillCard).join('');
+    }
     html += renderSectionDoneBtn('sec-2b') + '</section>';
 
     // 2-3 写作防错底线 & 前 5 组整块替换
@@ -1182,6 +2083,7 @@
 
     html += renderStageFooter(2);
     doc.getElementById('stage-2').innerHTML = html;
+    syncListeningPlayerUI();
   }
 
   /* ================================================================
@@ -1212,11 +2114,11 @@
 
     // 3-2 段落匹配 & 选词填空后缀表
     var s3b = st.sec3B;
-    var allMatchAnswered = s3b.questions.every(function (q) { return state.drillAnswers[q.id] !== undefined; });
-    var matchParasRevealed = !!(state.revealedDrills && state.revealedDrills.s3_match_paras);
-    var showMatchParasTrans = state.showDrillTrans || matchParasRevealed || allMatchAnswered;
+    var matchQIds = (s3b.questions || []).map(function (q) { return q.id; });
+    var allMatchAnswered = matchQIds.every(function (id) { return state.drillAnswers[id] !== undefined; });
+    var showMatchParasTrans = isDrillTransShown('s3_match_paras', matchQIds);
     var matchParasBtnHtml = (!allMatchAnswered && !state.showDrillTrans)
-      ? '<button type="button" class="mini-btn drill-trans-btn' + (matchParasRevealed ? ' active' : '') + ' no-print" data-toggle-drill-trans="s3_match_paras">' + (matchParasRevealed ? '🙈 隐藏段落译文' : '👁️ 点击查看段落译文') + '</button>'
+      ? '<button type="button" class="mini-btn drill-trans-btn' + (showMatchParasTrans ? ' active' : '') + ' no-print" data-toggle-drill-trans="s3_match_paras">' + (showMatchParasTrans ? '🙈 隐藏段落译文' : '👁️ 点击查看段落译文') + '</button>'
       : '';
 
     html += '<section class="section-block" id="sec-3b">' +
@@ -1238,10 +2140,9 @@
     s3b.questions.forEach(function (q) {
       var chosen = state.drillAnswers[q.id];
       var answered = chosen !== undefined;
-      var qRevealed = !!(state.revealedDrills && state.revealedDrills[q.id]);
-      var showTrans = state.showDrillTrans || qRevealed || answered;
+      var showTrans = isDrillTransShown(q.id);
       var qTransBtnHtml = (!answered && !state.showDrillTrans)
-        ? '<button type="button" class="mini-btn drill-trans-btn' + (qRevealed ? ' active' : '') + '" data-toggle-drill-trans="' + escapeHtml(q.id) + '">' + (qRevealed ? '🙈 隐藏本题译文' : '👁️ 点击查看本题译文') + '</button>'
+        ? '<button type="button" class="mini-btn drill-trans-btn' + (showTrans ? ' active' : '') + '" data-toggle-drill-trans="' + escapeHtml(q.id) + '">' + (showTrans ? '🙈 隐藏本题译文' : '👁️ 点击查看本题译文') + '</button>'
         : '';
       var btnsHtml = q.options.map(function (lbl, idx) {
         var cls = 'match-pick-btn';
@@ -1324,6 +2225,25 @@
   /* ================================================================
      渲染阶段四：考前一周决战期
      ================================================================ */
+  function renderBedtimeEntryCard(stageNum) {
+    if (!BEDTIME_TRACKS || BEDTIME_TRACKS.length === 0) return '';
+    var doneCount = 0;
+    for (var i = 0; i < BEDTIME_TRACKS.length; i += 1) {
+      if (state.bedtimeFinished && state.bedtimeFinished[BEDTIME_TRACKS[i].id]) doneCount += 1;
+    }
+    var desc = stageNum === 5
+      ? '考前最后阶段闭眼放音复习：5 轨连播囊括 30 核心词、真题盲听串烧、7 句作文骨架与 12 翻译词块，支持倍速与睡眠定时自动关闭。'
+      : '睡前躺床不用盯屏幕！内置 5 轨真人双语/纯英磨耳朵（支持顺序连播、0.85x 舒缓语速与睡眠定时关闭）。';
+    return '' +
+      '<div class="bedtime-entry-card no-print">' +
+        '<div class="bedtime-entry-info">' +
+          '<div class="bedtime-entry-title">🌙 睡前磨耳朵 · 5 轨真人语音专辑（已听完 ' + doneCount + ' / ' + BEDTIME_TRACKS.length + ' 轨）</div>' +
+          '<div class="bedtime-entry-desc">' + desc + '</div>' +
+        '</div>' +
+        '<button type="button" class="next-day-btn bedtime-entry-btn" data-open-bedtime="1">🎧 打开磨耳朵播放器</button>' +
+      '</div>';
+  }
+
   function renderStage4() {
     var st = DATA.stage4;
     var syl = DATA.syllabus[state.cetLevel || 'cet6'];
@@ -1331,7 +2251,7 @@
       '<div class="stage-kicker">' + escapeHtml(st.kicker) + '</div>' +
       '<h2 class="stage-title">' + escapeHtml(st.title) + '</h2>' +
       '<p class="stage-subtitle">' + escapeHtml(st.subtitle) + '</p>' +
-    '</div>' + renderToc(st.toc, 4);
+    '</div>' + renderToc(st.toc, 4) + renderBedtimeEntryCard(4);
 
     // 4-1 考前 7 天清单
     var s4a = st.sec4A;
@@ -1522,7 +2442,7 @@
       '<div class="stage-kicker">' + escapeHtml(st.kicker) + '</div>' +
       '<h2 class="stage-title">' + escapeHtml(st.title) + '</h2>' +
       '<p class="stage-subtitle">' + escapeHtml(st.subtitle) + '</p>' +
-    '</div>' + renderToc(st.toc, 5);
+    '</div>' + renderToc(st.toc, 5) + renderBedtimeEntryCard(5);
 
     // 5-1 倒数第 2 天
     var s5a = st.sec5A;
@@ -1603,6 +2523,7 @@
 
     html += renderStageFooter(5);
     doc.getElementById('stage-5').innerHTML = html;
+    syncListeningPlayerUI();
   }
 
   function renderAllStages() {
@@ -1627,9 +2548,15 @@
   }
 
   function applyTheme() {
-    doc.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+    var isDark = state.theme === 'dark';
+    doc.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     var btn = doc.getElementById('btnThemeToggle');
-    if (btn) btn.textContent = state.theme === 'dark' ? '浅色纸感' : '护眼暗色';
+    if (btn) btn.textContent = isDark ? '浅色纸感' : '护眼暗色';
+    var bedDarkBtn = doc.getElementById('btnBedtimeDarkToggle');
+    if (bedDarkBtn) {
+      bedDarkBtn.textContent = isDark ? '☀️ 切回亮色' : '🌙 切暗色护眼';
+      bedDarkBtn.classList.toggle('active', isDark);
+    }
   }
 
   function applySyllabusUI() {
@@ -1996,6 +2923,7 @@
     applyAutoSpeakButton();
     updateWechatBanner();
     renderAllStages();
+    renderBedtimeUI();
     switchStage(state.activeStage || 1, false);
     saveState({ immediate: true, statusText: statusLabel || '✓ 进度已恢复' });
     restoreScrollPosition(true);
@@ -2025,7 +2953,7 @@
         var el = clone.querySelector('#' + id);
         if (el) el.innerHTML = '';
       });
-      ['vocabOverlay', 'progressOverlay', 'aiOverlay', 'scrollResumeBanner', 'wechatWarnBanner'].forEach(function (id) {
+      ['vocabOverlay', 'progressOverlay', 'aiOverlay', 'bedtimeOverlay', 'scrollResumeBanner', 'wechatWarnBanner'].forEach(function (id) {
         var el = clone.querySelector('#' + id);
         if (el) {
           el.setAttribute('hidden', '');
@@ -2504,6 +3432,8 @@
     }
     var smartEl = doc.getElementById('smartVocabDynamic');
     if (smartEl) smartEl.innerHTML = renderSmartVocabReviewHtml();
+    bedtimeRuntime.renderedLyricsTrackId = '';
+    if (bedtimeRuntime.lyricsOpen) renderBedtimeUI();
   }
 
   function toggleSavedLemma(lemma) {
@@ -2522,6 +3452,7 @@
     var list = [].concat(
       DATA.stage1.sec1B.drills || [],
       DATA.stage2.sec2A.drills || [],
+      DATA.stage2.sec2B.drills || [],
       DATA.stage3.sec3C.drills || [],
       DATA.stage5.sec5A.drills || []
     );
@@ -2541,9 +3472,16 @@
       return letters[idx] + '. ' + o.en + '（' + o.zh + '）';
     }).join('\n');
     var chosenText = chosen !== undefined ? (letters[chosen] + '. ' + d.options[chosen].en) : '尚未作答';
-    var material = d.passageEn
-      ? ('原文段落：' + d.passageEn + '\n（中文：' + d.passageZh + '）')
-      : ('听力关键句：' + d.audioCueEn + '\n（中文：' + d.audioCueZh + '）');
+    var material = '';
+    if (d.passageEn) {
+      material = '原文段落：' + d.passageEn + '\n（中文：' + d.passageZh + '）';
+    } else if (Array.isArray(d.transcript) && d.transcript.length > 0) {
+      material = '完整听力原文：\n' + d.transcript.map(function (ln) {
+        return ln.speaker + ': ' + ln.en + '\n（' + ln.zh + '）';
+      }).join('\n');
+    } else {
+      material = '听力关键句：' + d.audioCueEn + '\n（中文：' + d.audioCueZh + '）';
+    }
     return [
       '我正在备考 ' + syl + '，请帮我把下面这道' + d.tag + '讲透：',
       '', material,
@@ -3054,16 +3992,173 @@
       openAiDrawer({ tab: 'guide', badge: '免费接入教程' });
     });
 
+    // 🌙 睡前磨耳朵 5 轨播放器事件绑定
+    var bedtimeHeaderBtn = doc.getElementById('btnBedtimePlayer');
+    if (bedtimeHeaderBtn) {
+      bedtimeHeaderBtn.addEventListener('click', function () {
+        userInteracted = true;
+        openBedtimeModal();
+      });
+    }
+    var bedtimeBackdrop = doc.getElementById('bedtimeBackdrop');
+    if (bedtimeBackdrop) bedtimeBackdrop.addEventListener('click', closeBedtimeModal);
+    var bedtimeCloseBtn = doc.getElementById('bedtimeCloseBtn');
+    if (bedtimeCloseBtn) bedtimeCloseBtn.addEventListener('click', closeBedtimeModal);
+
+    var bedtimePrevBtn = doc.getElementById('btnBedtimePrev');
+    if (bedtimePrevBtn) {
+      bedtimePrevBtn.addEventListener('click', function () {
+        userInteracted = true;
+        stepBedtimeTrack(-1);
+      });
+    }
+    var bedtimePlayBtn = doc.getElementById('btnBedtimePlayPause');
+    if (bedtimePlayBtn) {
+      bedtimePlayBtn.addEventListener('click', function () {
+        userInteracted = true;
+        toggleBedtimePlayPause();
+      });
+    }
+    var bedtimeNextBtn = doc.getElementById('btnBedtimeNext');
+    if (bedtimeNextBtn) {
+      bedtimeNextBtn.addEventListener('click', function () {
+        userInteracted = true;
+        stepBedtimeTrack(1);
+      });
+    }
+
+    var bedtimeSeekEl = doc.getElementById('bedtimeSeekbar');
+    if (bedtimeSeekEl) {
+      bedtimeSeekEl.addEventListener('input', function (e) {
+        userInteracted = true;
+        bedtimeRuntime.isSeeking = true;
+        seekBedtimeTrack(e.target ? e.target.value : bedtimeSeekEl.value);
+      });
+      bedtimeSeekEl.addEventListener('change', function (e) {
+        userInteracted = true;
+        bedtimeRuntime.isSeeking = false;
+        seekBedtimeTrack(e.target ? e.target.value : bedtimeSeekEl.value);
+      });
+    }
+
+    var bedtimeRateGroup = doc.getElementById('bedtimeRateGroup');
+    if (bedtimeRateGroup) {
+      bedtimeRateGroup.addEventListener('click', function (e) {
+        var rBtn = e.target.closest('[data-bedtime-rate]');
+        if (!rBtn) return;
+        userInteracted = true;
+        setBedtimeRate(rBtn.getAttribute('data-bedtime-rate'));
+      });
+    }
+
+    var bedtimeLoopBtn = doc.getElementById('btnBedtimeLoopMode');
+    if (bedtimeLoopBtn) {
+      bedtimeLoopBtn.addEventListener('click', function () {
+        userInteracted = true;
+        toggleBedtimeLoopMode();
+      });
+    }
+
+    var bedtimeDarkBtn = doc.getElementById('btnBedtimeDarkToggle');
+    if (bedtimeDarkBtn) {
+      bedtimeDarkBtn.addEventListener('click', function () {
+        userInteracted = true;
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+    }
+
+    var bedtimeLyricsBtn = doc.getElementById('btnBedtimeToggleLyrics');
+    if (bedtimeLyricsBtn) {
+      bedtimeLyricsBtn.addEventListener('click', function () {
+        userInteracted = true;
+        toggleBedtimeLyrics();
+      });
+    }
+
+    var bedtimeTimerGroup = doc.getElementById('bedtimeTimerGroup');
+    if (bedtimeTimerGroup) {
+      bedtimeTimerGroup.addEventListener('click', function (e) {
+        var tBtn = e.target.closest('[data-sleep-timer]');
+        if (!tBtn) return;
+        userInteracted = true;
+        setBedtimeSleepTimer(tBtn.getAttribute('data-sleep-timer'));
+      });
+    }
+
+    var bedtimePlaylistEl = doc.getElementById('bedtimePlaylist');
+    if (bedtimePlaylistEl) {
+      bedtimePlaylistEl.addEventListener('click', function (e) {
+        var item = e.target.closest('[data-bedtime-idx]');
+        if (!item) return;
+        userInteracted = true;
+        playBedtimeTrack(Number(item.getAttribute('data-bedtime-idx')), true);
+      });
+    }
+
+    var bedtimeLyricsListEl = doc.getElementById('bedtimeLyricsList');
+    if (bedtimeLyricsListEl) {
+      bedtimeLyricsListEl.addEventListener('click', function (e) {
+        var wordSpan = e.target.closest('.cet-word');
+        if (!wordSpan) return;
+        userInteracted = true;
+        e.stopPropagation();
+        e.preventDefault();
+        openVocabModal(wordSpan.textContent, wordSpan.getAttribute('data-lemma'), extractWordContext(wordSpan));
+      });
+    }
+
     doc.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        closeVocabModal();
+        var vocabOv = doc.getElementById('vocabOverlay');
+        if (vocabOv && !vocabOv.hidden) {
+          closeVocabModal();
+          return;
+        }
+        closeBedtimeModal();
         closeProgressModal();
         closeAiDrawer();
       }
     });
 
-    // 主体事件委托（先拦截快捷发音按钮与 .cet-word，选项内点击绝不误触！）
+    // 主体事件委托（先拦截播放控件、快捷发音按钮与 .cet-word，选项内点击绝不误触！）
     doc.getElementById('mainWrap').addEventListener('click', function (e) {
+      var openBedtimeBtn = e.target.closest('[data-open-bedtime]');
+      if (openBedtimeBtn) {
+        userInteracted = true;
+        openBedtimeModal();
+        return;
+      }
+
+      var listenToggleBtn = e.target.closest('[data-listen-toggle]');
+      if (listenToggleBtn) {
+        userInteracted = true;
+        toggleListenDrill(listenToggleBtn.getAttribute('data-listen-toggle'));
+        return;
+      }
+
+      var listenBackBtn = e.target.closest('[data-listen-back]');
+      if (listenBackBtn) {
+        userInteracted = true;
+        nudgeListenDrill(listenBackBtn.getAttribute('data-listen-back'), -5);
+        return;
+      }
+
+      var listenReplayBtn = e.target.closest('[data-listen-replay]');
+      if (listenReplayBtn) {
+        userInteracted = true;
+        replayListenDrill(listenReplayBtn.getAttribute('data-listen-replay'));
+        return;
+      }
+
+      var listenRateBtn = e.target.closest('[data-listen-rate]');
+      if (listenRateBtn) {
+        userInteracted = true;
+        setListenRate(listenRateBtn.getAttribute('data-listen-rate'));
+        return;
+      }
+
       var speakBtn = e.target.closest('[data-speak-word]');
       if (speakBtn) {
         userInteracted = true;
@@ -3082,13 +4177,30 @@
         return;
       }
 
+      var transcriptToggleBtn = e.target.closest('[data-toggle-transcript]');
+      if (transcriptToggleBtn) {
+        userInteracted = true;
+        var trId = transcriptToggleBtn.getAttribute('data-toggle-transcript');
+        var trDrill = findListeningDrill(trId);
+        var curTrShown = isTranscriptShown(trDrill);
+        if (!isPlainObject(state.revealedTranscripts)) state.revealedTranscripts = {};
+        state.revealedTranscripts[trId] = !curTrShown;
+        saveState();
+        renderAllStages();
+        switchStage(state.activeStage, false);
+        return;
+      }
+
       var toggleDrillTransBtn = e.target.closest('[data-toggle-drill-trans]');
       if (toggleDrillTransBtn) {
         userInteracted = true;
         var dtId = toggleDrillTransBtn.getAttribute('data-toggle-drill-trans');
+        var subIds = dtId === 's3_match_paras'
+          ? ((DATA.stage3 && DATA.stage3.sec3B && DATA.stage3.sec3B.questions) || []).map(function (q) { return q.id; })
+          : null;
+        var curShown = isDrillTransShown(dtId, subIds);
         if (!isPlainObject(state.revealedDrills)) state.revealedDrills = {};
-        if (state.revealedDrills[dtId]) delete state.revealedDrills[dtId];
-        else state.revealedDrills[dtId] = true;
+        state.revealedDrills[dtId] = !curShown;
         saveState();
         renderAllStages();
         switchStage(state.activeStage, false);
@@ -3176,6 +4288,10 @@
         userInteracted = true;
         var drillId = optBtn.getAttribute('data-drill-id');
         state.drillAnswers[drillId] = Number(optBtn.getAttribute('data-opt-idx'));
+        if (!isPlainObject(state.revealedDrills)) state.revealedDrills = {};
+        state.revealedDrills[drillId] = true;
+        if (!isPlainObject(state.revealedTranscripts)) state.revealedTranscripts = {};
+        state.revealedTranscripts[drillId] = true;
         saveState();
         renderAllStages();
         switchStage(state.activeStage, false);
@@ -3321,6 +4437,22 @@
         state.essayDraft = e.target.value;
         saveState();
         updateEssayWordCount();
+        return;
+      }
+      var seekEl = e.target && e.target.closest ? e.target.closest('[data-listen-seek]') : null;
+      if (seekEl) {
+        userInteracted = true;
+        listenRuntime.isSeeking = true;
+        seekListenDrill(seekEl.getAttribute('data-listen-seek'), seekEl.value);
+      }
+    });
+
+    doc.getElementById('mainWrap').addEventListener('change', function (e) {
+      var seekEl = e.target && e.target.closest ? e.target.closest('[data-listen-seek]') : null;
+      if (seekEl) {
+        userInteracted = true;
+        listenRuntime.isSeeking = false;
+        seekListenDrill(seekEl.getAttribute('data-listen-seek'), seekEl.value);
       }
     });
 
@@ -3360,6 +4492,7 @@
     applyAutoSpeakButton();
     updateWechatBanner();
     renderAllStages();
+    renderBedtimeUI();
     bindEvents();
     switchStage(state.activeStage || 1, false);
     restoreScrollPosition(true);

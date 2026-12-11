@@ -4,7 +4,7 @@
  * 1. 自动读取 ~/.dsh/workbench-v2/runtime-endpoint.json 发现运行中的 DSH 工作台；
  * 2. 提供同源 /api/dsh-bridge/* 与 /api/workbench-v2/* 反向代理，彻底绕开浏览器跨端口限制；
  * 3. 提供 /api/dsh-bridge/status 实时状态检测接口；
- * 4. 静态托管 index.html / css / js / docs。
+ * 4. 静态托管 index.html / css / js / audio / docs，支持音频 HTTP Range (206 Partial Content) 拖动。
  */
 
 'use strict';
@@ -27,7 +27,10 @@ const MIME_TYPES = {
   '.md': 'text/markdown; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav'
 };
 
 function resolveDshEndpoint() {
@@ -137,22 +140,78 @@ function proxyToDsh(req, res, suffixPath, apiBase) {
 function serveStatic(req, res, pathname) {
   let relPath = decodeURIComponent(pathname.split('?')[0]);
   if (relPath === '/' || relPath === '') relPath = '/index.html';
-  const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
-  let absPath = path.join(ROOT_DIR, safePath);
-  if (!absPath.startsWith(ROOT_DIR)) {
+  const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '').replace(/^[/\\]+/, '');
+  let absPath = path.resolve(ROOT_DIR, safePath);
+  if (absPath !== ROOT_DIR && !absPath.startsWith(ROOT_DIR + path.sep)) {
     res.statusCode = 403;
     return res.end('Forbidden');
   }
   if (fs.existsSync(absPath) && fs.statSync(absPath).isDirectory()) {
     absPath = path.join(absPath, 'index.html');
   }
-  if (!fs.existsSync(absPath)) {
+  if (!fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) {
     res.statusCode = 404;
     return res.end('Not Found');
   }
+
+  const stat = fs.statSync(absPath);
+  const fileSize = stat.size;
   const ext = path.extname(absPath).toLowerCase();
-  res.statusCode = 200;
-  res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const rangeHeader = req.headers.range;
+
+  if (rangeHeader) {
+    const m = /^bytes=(\d*)-(\d*)$/i.exec(String(rangeHeader).trim());
+    if (!m || (!m[1] && !m[2])) {
+      res.writeHead(416, {
+        'Content-Range': `bytes */${fileSize}`,
+        'Accept-Ranges': 'bytes'
+      });
+      return res.end();
+    }
+
+    let start;
+    let end;
+    if (m[1] === '') {
+      const suffixLen = Number(m[2]);
+      start = Math.max(0, fileSize - suffixLen);
+      end = fileSize - 1;
+    } else {
+      start = Number(m[1]);
+      end = m[2] === '' ? fileSize - 1 : Math.min(Number(m[2]), fileSize - 1);
+    }
+
+    if (isNaN(start) || isNaN(end) || start < 0 || start >= fileSize || start > end) {
+      res.writeHead(416, {
+        'Content-Range': `bytes */${fileSize}`,
+        'Accept-Ranges': 'bytes'
+      });
+      return res.end();
+    }
+
+    const chunkSize = end - start + 1;
+    res.writeHead(206, {
+      'Content-Type': contentType,
+      'Accept-Ranges': 'bytes',
+      'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+      'Content-Length': chunkSize,
+      'Cache-Control': 'no-cache'
+    });
+    if (req.method === 'HEAD') {
+      return res.end();
+    }
+    return fs.createReadStream(absPath, { start, end }).pipe(res);
+  }
+
+  res.writeHead(200, {
+    'Content-Type': contentType,
+    'Content-Length': fileSize,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'no-cache'
+  });
+  if (req.method === 'HEAD') {
+    return res.end();
+  }
   fs.createReadStream(absPath).pipe(res);
 }
 
@@ -161,8 +220,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, HEAD, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Range');
     return res.end();
   }
 

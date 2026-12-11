@@ -1760,6 +1760,11 @@ button {
   justify-content: center;
 }
 
+/* 确保从睡前磨耳朵字幕点词查词时，单词卡浮层永远显示在最上层 */
+.vocab-overlay#vocabOverlay {
+  z-index: 105;
+}
+
 .vocab-backdrop {
   position: absolute;
   inset: 0;
@@ -2474,6 +2479,566 @@ button {
   color: var(--danger);
 }
 
+/* =========================================================
+   🎧 真题盲听播放器 & 🌙 睡前磨耳朵 5 轨播放器样式
+   ========================================================= */
+@keyframes cetAudioPulse {
+  0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.35); }
+  70% { box-shadow: 0 0 0 6px rgba(15, 118, 110, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0); }
+}
+
+.audio-toast[hidden] {
+  display: none !important;
+}
+
+.audio-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 120;
+  max-width: 90vw;
+  padding: 8px 14px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.bedtime-header-btn {
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.bedtime-header-btn:hover {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .bedtime-header-btn:hover {
+  color: #0B1211;
+}
+
+.bedtime-header-btn.is-playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  animation: cetAudioPulse 1.4s ease-in-out infinite;
+}
+
+[data-theme="dark"] .bedtime-header-btn.is-playing {
+  color: #0B1211;
+}
+
+.bedtime-entry-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.bedtime-entry-info {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.bedtime-entry-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.bedtime-entry-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.bedtime-entry-btn {
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 7px 14px;
+  font-size: 13.5px;
+}
+
+.listen-player {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  margin-bottom: 10px;
+}
+
+.listen-player.is-playing {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.listen-player-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.listen-play-btn {
+  min-height: 36px;
+  min-width: 86px;
+  padding: 5px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  background: var(--accent);
+  color: #FFFFFF;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+.listen-play-btn:hover {
+  background: var(--accent-hover);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .listen-play-btn,
+[data-theme="dark"] .listen-play-btn:hover {
+  color: #0B1211;
+}
+
+.listen-ctrl-btn {
+  min-height: 32px;
+  padding: 4px 9px;
+  font-size: 12.5px;
+  border-radius: 999px;
+}
+
+.listen-time {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.listen-seek-row {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.listen-seekbar,
+.bedtime-seekbar {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.listen-speed-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.listen-speed-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.listen-speed-label {
+  font-size: 12px;
+  color: var(--text-subtle);
+  margin-right: 2px;
+}
+
+.listen-rate-btn {
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+.listen-blind-hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 4px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  line-height: 1.55;
+}
+
+.listen-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.listen-toggle-row .mini-btn {
+  min-height: 34px;
+  padding: 4px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.listen-toggle-row .mini-btn.is-shown {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.listen-transcript-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  margin-bottom: 12px;
+}
+
+.listen-transcript-box.is-hidden-transcript,
+.drill-question-box.is-hidden-transcript {
+  display: none !important;
+}
+
+.listen-transcript-head {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.transcript-line {
+  padding: 6px 8px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+.transcript-line:last-child {
+  margin-bottom: 0;
+}
+
+.transcript-line.is-key {
+  background: var(--ok-soft);
+  border: 1px solid var(--ok-border);
+  border-left: 3px solid var(--ok);
+}
+
+.transcript-speaker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 6px;
+}
+
+.transcript-key-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ok);
+  background: var(--surface);
+  border: 1px solid var(--ok-border);
+  border-radius: 999px;
+  padding: 0 7px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.bedtime-sheet {
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.bedtime-sheet-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 2px 6px;
+}
+
+.bedtime-now-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  padding: 14px 15px;
+  margin-bottom: 12px;
+}
+
+.bedtime-now-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.bedtime-now-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.bedtime-now-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.bedtime-progress-wrap {
+  margin-top: 12px;
+}
+
+.bedtime-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.bedtime-timer-pill {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--warn);
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+
+.bedtime-timer-pill[hidden] {
+  display: none !important;
+}
+
+.bedtime-transport {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.bedtime-play-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+  border-radius: 999px;
+}
+
+.bedtime-skip-btn {
+  min-height: 40px;
+  font-size: 13px;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.bedtime-controls-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bedtime-ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bedtime-ctrl-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-subtle);
+  min-width: 34px;
+  flex-shrink: 0;
+}
+
+.bedtime-pill-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+
+.bedtime-pill-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  border-radius: 999px;
+}
+
+.bedtime-lyrics-box[hidden] {
+  display: none !important;
+}
+
+.bedtime-lyrics-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.bedtime-lyrics-head {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.bedtime-lyric-row {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.bedtime-lyric-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.bedtime-playlist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.bedtime-playlist-tip {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-subtle);
+}
+
+.bedtime-playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bedtime-track-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bedtime-track-item:hover {
+  border-color: var(--accent);
+  background: var(--surface-subtle);
+}
+
+.bedtime-track-item.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.bedtime-track-left {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bedtime-track-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.bedtime-track-item.is-active .bedtime-track-name {
+  color: var(--accent);
+}
+
+.bedtime-track-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.bedtime-track-right {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.bedtime-track-dur {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.bedtime-track-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.bedtime-track-tag.is-playing {
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+}
+
+.bedtime-track-tag.is-done {
+  color: var(--ok);
+  background: var(--ok-soft);
+  border: 1px solid var(--ok-border);
+}
+
 /* 手机端底部固定 5 格拇指栏 (<= 768px) */
 .mobile-bottom-nav {
   display: none;
@@ -2529,6 +3094,26 @@ button {
 
   .stage-title {
     font-size: 19.5px;
+  }
+
+  .bedtime-entry-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .bedtime-transport {
+    grid-template-columns: 1fr 1.35fr 1fr;
+    gap: 6px;
+  }
+
+  .bedtime-play-btn {
+    font-size: 13.5px;
+    padding: 7px 10px;
+  }
+
+  .bedtime-skip-btn {
+    font-size: 12px;
+    padding: 5px 6px;
   }
 
   .mobile-bottom-nav {

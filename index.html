@@ -25,6 +25,8 @@
           <input type="date" class="exam-date-input" id="targetExamDateInput" aria-label="我的目标考试日">
           <span class="exam-countdown-badge" id="examCountdownBadge" hidden></span>
         </label>
+        <button type="button" class="text-btn bedtime-header-btn" id="btnBedtimePlayer" aria-label="打开睡前磨耳朵 5 轨语音播放器">🌙 睡前磨耳朵</button>
+        <span class="btn-sep" aria-hidden="true">/</span>
         <button type="button" class="text-btn" id="btnDrillTransToggle" aria-pressed="false" aria-label="切换练习译文显示或默认隐藏">练习译文：默认隐藏</button>
         <span class="btn-sep" aria-hidden="true">/</span>
         <button type="button" class="text-btn ai-header-btn" id="btnAiDrawer" aria-label="打开 AI 助教">🤖 AI 助教</button>
@@ -364,6 +366,88 @@
       <iframe id="aiDeepLinkFrame" title="DeepSeek App 静默唤起通道" style="display:none;width:0;height:0;border:0;" aria-hidden="true"></iframe>
     </div>
   </div>
+
+  <!-- 🌙 睡前磨耳朵 5 轨连播播放器抽屉（支持顺序连播 / 单曲循环 / 睡眠定时 / 锁屏控制 / 折叠双语字幕点词查词） -->
+  <div class="vocab-overlay no-print" id="bedtimeOverlay" hidden aria-hidden="true">
+    <div class="vocab-backdrop" id="bedtimeBackdrop"></div>
+    <div class="vocab-sheet bedtime-sheet" role="dialog" aria-modal="true" aria-labelledby="bedtimeModalTitle">
+      <div class="vocab-sheet-header">
+        <div class="vocab-word-head">
+          <span class="vocab-word-main" id="bedtimeModalTitle">🌙 睡前磨耳朵</span>
+          <span class="ai-context-badge" id="bedtimeStatusBadge">5 轨真人语音 · 离线可播</span>
+        </div>
+        <button type="button" class="vocab-close-btn" id="bedtimeCloseBtn" aria-label="关闭睡前磨耳朵播放器">✕</button>
+      </div>
+
+      <div class="vocab-sheet-body bedtime-sheet-body">
+        <div class="bedtime-now-card">
+          <div class="bedtime-now-kicker" id="bedtimeNowKicker">正在准备音轨 1 / 5</div>
+          <div class="bedtime-now-title" id="bedtimeTrackTitle">01 · 阅读态度与强转折 15 词磨耳</div>
+          <div class="bedtime-now-sub" id="bedtimeTrackSubtitle">闭眼放松听音，不盯屏幕更护眼</div>
+
+          <div class="bedtime-progress-wrap">
+            <input type="range" class="bedtime-seekbar" id="bedtimeSeekbar" min="0" max="1000" value="0" aria-label="睡前音频播放进度">
+            <div class="bedtime-time-row">
+              <span id="bedtimeCurrentTime">00:00</span>
+              <span id="bedtimeSleepCountdown" class="bedtime-timer-pill" hidden></span>
+              <span id="bedtimeTotalTime">00:00</span>
+            </div>
+          </div>
+
+          <div class="bedtime-transport">
+            <button type="button" class="mini-btn bedtime-skip-btn" id="btnBedtimePrev" aria-label="上一首">⏮ 上一首</button>
+            <button type="button" class="next-day-btn bedtime-play-btn" id="btnBedtimePlayPause" aria-label="播放或暂停">▶ 开始磨耳朵</button>
+            <button type="button" class="mini-btn bedtime-skip-btn" id="btnBedtimeNext" aria-label="下一首">下一首 ⏭</button>
+          </div>
+        </div>
+
+        <div class="bedtime-controls-box">
+          <div class="bedtime-ctrl-row">
+            <span class="bedtime-ctrl-label">语速</span>
+            <div class="bedtime-pill-group" id="bedtimeRateGroup">
+              <button type="button" class="mini-btn bedtime-pill-btn" data-bedtime-rate="0.85">0.85x 睡前舒缓</button>
+              <button type="button" class="mini-btn bedtime-pill-btn active" data-bedtime-rate="1">1.0x 原速</button>
+              <button type="button" class="mini-btn bedtime-pill-btn" data-bedtime-rate="1.15">1.15x 醒脑</button>
+            </div>
+          </div>
+
+          <div class="bedtime-ctrl-row">
+            <span class="bedtime-ctrl-label">模式</span>
+            <div class="bedtime-pill-group">
+              <button type="button" class="mini-btn bedtime-pill-btn active" id="btnBedtimeLoopMode">🔁 顺序连播</button>
+              <button type="button" class="mini-btn bedtime-pill-btn" id="btnBedtimeDarkToggle">🌙 切暗色护眼</button>
+              <button type="button" class="mini-btn bedtime-pill-btn" id="btnBedtimeToggleLyrics" aria-expanded="false">📜 展开同步文字</button>
+            </div>
+          </div>
+
+          <div class="bedtime-ctrl-row">
+            <span class="bedtime-ctrl-label">定时</span>
+            <div class="bedtime-pill-group" id="bedtimeTimerGroup">
+              <button type="button" class="mini-btn bedtime-pill-btn active" data-sleep-timer="0">不定时</button>
+              <button type="button" class="mini-btn bedtime-pill-btn" data-sleep-timer="track">播完本首</button>
+              <button type="button" class="mini-btn bedtime-pill-btn" data-sleep-timer="10">10分钟</button>
+              <button type="button" class="mini-btn bedtime-pill-btn" data-sleep-timer="20">20分钟</button>
+              <button type="button" class="mini-btn bedtime-pill-btn" data-sleep-timer="30">30分钟</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bedtime-lyrics-box" id="bedtimeLyricsBox" hidden>
+          <div class="bedtime-lyrics-head">当前音轨同步双语文字（点击虚线单词可查词）</div>
+          <div class="bedtime-lyrics-list" id="bedtimeLyricsList"></div>
+        </div>
+
+        <div class="bedtime-playlist-head">
+          <span>专辑播放列表（共 5 轨）</span>
+          <span class="bedtime-playlist-tip" id="bedtimePlaylistMeta">点击任意曲目立即切播</span>
+        </div>
+        <div class="bedtime-playlist" id="bedtimePlaylist"></div>
+        <div class="progress-feedback" id="bedtimeFeedback" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="audio-toast no-print" id="audioToast" hidden role="status" aria-live="polite"></div>
 
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>

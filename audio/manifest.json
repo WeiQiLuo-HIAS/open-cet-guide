@@ -1,0 +1,82 @@
+{
+  "audio/drill_l1.mp3": {
+    "file": "audio/drill_l1.mp3",
+    "bytes": 532992,
+    "sizeKb": 520.5,
+    "frames": 2776,
+    "durationSec": 66.62,
+    "durationLabel": "01:07"
+  },
+  "audio/drill_l2.mp3": {
+    "file": "audio/drill_l2.mp3",
+    "bytes": 516096,
+    "sizeKb": 504.0,
+    "frames": 2688,
+    "durationSec": 64.51,
+    "durationLabel": "01:05"
+  },
+  "audio/drill_l3.mp3": {
+    "file": "audio/drill_l3.mp3",
+    "bytes": 471936,
+    "sizeKb": 460.9,
+    "frames": 2458,
+    "durationSec": 58.99,
+    "durationLabel": "00:59"
+  },
+  "audio/drill_s5_l1.mp3": {
+    "file": "audio/drill_s5_l1.mp3",
+    "bytes": 545856,
+    "sizeKb": 533.1,
+    "frames": 2843,
+    "durationSec": 68.23,
+    "durationLabel": "01:08"
+  },
+  "audio/drill_s5_l2.mp3": {
+    "file": "audio/drill_s5_l2.mp3",
+    "bytes": 493056,
+    "sizeKb": 481.5,
+    "frames": 2568,
+    "durationSec": 61.63,
+    "durationLabel": "01:02"
+  },
+  "audio/bedtime_01_vocab_a.mp3": {
+    "file": "audio/bedtime_01_vocab_a.mp3",
+    "bytes": 386748,
+    "sizeKb": 377.7,
+    "frames": 2261,
+    "durationSec": 81.36,
+    "durationLabel": "01:21"
+  },
+  "audio/bedtime_02_vocab_b.mp3": {
+    "file": "audio/bedtime_02_vocab_b.mp3",
+    "bytes": 493200,
+    "sizeKb": 481.6,
+    "frames": 2860,
+    "durationSec": 102.92,
+    "durationLabel": "01:43"
+  },
+  "audio/bedtime_03_listening.mp3": {
+    "file": "audio/bedtime_03_listening.mp3",
+    "bytes": 1685184,
+    "sizeKb": 1645.7,
+    "frames": 8777,
+    "durationSec": 210.65,
+    "durationLabel": "03:31"
+  },
+  "audio/bedtime_04_writing7.mp3": {
+    "file": "audio/bedtime_04_writing7.mp3",
+    "bytes": 645372,
+    "sizeKb": 630.2,
+    "frames": 3449,
+    "durationSec": 124.13,
+    "durationLabel": "02:04"
+  },
+  "audio/bedtime_05_trans12.mp3": {
+    "file": "audio/bedtime_05_trans12.mp3",
+    "bytes": 327744,
+    "sizeKb": 320.1,
+    "frames": 2223,
+    "durationSec": 79.99,
+    "durationLabel": "01:20"
+  }
+}

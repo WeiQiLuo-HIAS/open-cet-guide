@@ -438,6 +438,164 @@
               { en: 'bear in mind that', zh: '牢记（常考建议题）' }
             ]
           }
+        ],
+        drills: [
+          {
+            id: 'l1',
+            tag: '听力盲听实战 1 · 真题长对话（市立博物馆翻修）',
+            audioSrc: 'audio/drill_l1.mp3',
+            durationLabel: '01:07',
+            audioCueEn: 'Audio Cue: "While the museum renovated its west wing smoothly, the original roof repairs exceeded the municipal budget by nearly forty percent."',
+            audioCueZh: '听力片段线索：“虽然博物馆西翼翻修进展顺利，但原有的屋顶修缮超出了市政预算近百分之四十。”',
+            transcript: [
+              {
+                speaker: 'Man',
+                en: 'Hi Claire, I heard the municipal museum just wrapped up its spring renovation. Did the west wing stay open to the public?',
+                zh: '嗨，克莱尔，我听说市立博物馆刚刚完成了春季翻修。西翼还一直向公众开放吗？',
+                isKey: false
+              },
+              {
+                speaker: 'Woman',
+                en: 'Yes, thankfully. The contractors worked in stages, so the west wing stayed open the entire time and visitors were really happy with the new lighting.',
+                zh: '是的，幸好一直开着。承包商分阶段施工，所以西翼全程保持开放，游客们对新的照明效果非常满意。',
+                isKey: false
+              },
+              {
+                speaker: 'Man',
+                en: 'That sounds ideal. I was worried people might complain about construction noise or that the city council might delay the expansion proposal.',
+                zh: '听起来真理想。我原本还担心人们会抱怨施工噪音，或者市议会可能会推迟扩建提案。',
+                isKey: false
+              },
+              {
+                speaker: 'Woman',
+                en: 'Actually, the council approved our plan months ago, and the noise barriers worked surprisingly well. However, we did run into a serious financial headache.',
+                zh: '其实市议会几个月前就批准了我们的方案，隔音屏障的效果也出奇地好。不过，我们确实遇到了一个棘手的财务难题。',
+                isKey: false
+              },
+              {
+                speaker: 'Man',
+                en: 'Oh no, what happened? Did the new gallery displays turn out too costly?',
+                zh: '天哪，怎么回事？是新的展厅陈列费用太高了吗？',
+                isKey: false
+              },
+              {
+                speaker: 'Woman',
+                en: 'Not the displays. While the museum renovated its west wing smoothly, the original roof repairs exceeded the municipal budget by nearly forty percent.',
+                zh: '不是陈列的问题。虽然博物馆西翼翻修进展顺利，但原有的屋顶修缮超出了市政预算近百分之四十。',
+                isKey: true
+              }
+            ],
+            questionEn: 'What problem did the museum encounter during the renovation?',
+            questionZh: '博物馆在翻修期间遇到了什么问题？',
+            options: [
+              { en: 'Its west wing had to close for several months.', zh: '它的西翼不得不关闭好几个月。' },
+              { en: 'The roof repair cost far more than planned.', zh: '屋顶修缮的花费远超原计划。' },
+              { en: 'Visitors complained about excessive construction noise.', zh: '游客抱怨施工噪音过大。' },
+              { en: 'The city council rejected its expansion proposal.', zh: '市议会否决了它的扩建提案。' }
+            ],
+            correct: 1,
+            explanation: '听到 While（虽然）引导让步，重音落在后面的转折处：roof repairs exceeded the municipal budget（屋顶修缮超出预算）。B 项 cost far more than planned 精准对应 exceeded the budget。'
+          },
+          {
+            id: 'l2',
+            tag: '听力盲听实战 2 · Section C 学术讲座原因定位',
+            audioSrc: 'audio/drill_l2.mp3',
+            durationLabel: '01:05',
+            audioCueEn: 'Audio Cue: "The primary reason remote teams lose creative spark is not poor software, but the disappearance of spontaneous hallway conversations."',
+            audioCueZh: '听力片段线索：“远程团队失去创意火花的根本原因并不是软件不好用，而是自发性的走廊闲聊消失了。”',
+            transcript: [
+              {
+                speaker: 'Speaker',
+                en: 'Today, let us examine a puzzling trend in modern workplaces: why do remote teams often struggle to generate breakthrough ideas?',
+                zh: '今天，让我们探讨现代职场中一个令人困惑的趋势：为什么远程团队往往难以产生突破性的想法？',
+                isKey: false
+              },
+              {
+                speaker: 'Speaker',
+                en: 'When innovation slows down, many managers first blame video software that crashes during brainstorming, or they suspect that employees work shorter hours at home.',
+                zh: '当创新放缓时，许多管理者首先会责怪头脑风暴时崩溃的视频软件，或者怀疑员工在家工作时间更短。',
+                isKey: false
+              },
+              {
+                speaker: 'Speaker',
+                en: 'Yet recent productivity data reveals that remote staff actually log longer daily hours and complete routine tasks efficiently.',
+                zh: '然而近期的生产力数据显示，远程员工实际上每天工作的时间更长，也能高效完成日常任务。',
+                isKey: false
+              },
+              {
+                speaker: 'Speaker',
+                en: 'However, the primary reason remote teams lose creative spark is not poor software, but the disappearance of spontaneous hallway conversations.',
+                zh: '然而，远程团队失去创意火花的根本原因并不是软件不好用，而是自发性的走廊闲聊消失了。',
+                isKey: true
+              },
+              {
+                speaker: 'Speaker',
+                en: 'Without those brief, unplanned chats between meetings, colleagues rarely stumble upon fresh connections across different departments.',
+                zh: '缺少了会议间隙那些简短而随意的交谈，同事们就很少能偶然碰撞出跨部门的新鲜灵感。',
+                isKey: false
+              }
+            ],
+            questionEn: 'According to the speaker, why do remote teams often lose creativity?',
+            questionZh: '根据演讲者的说法，远程团队为什么经常缺乏创造力？',
+            options: [
+              { en: 'Video software frequently crashes during brainstorming.', zh: '视频软件在头脑风暴期间频繁崩溃。' },
+              { en: 'Employees work much shorter hours at home.', zh: '员工在家的工作时间缩短了很多。' },
+              { en: 'Casual face-to-face exchanges are missing.', zh: '缺乏随意的面对面交流。' },
+              { en: 'Managers assign too many routine tasks.', zh: '经理布置了太多日常琐碎任务。' }
+            ],
+            correct: 2,
+            explanation: '听力出现信号词 The primary reason ... is not A, but B（根本原因不是A，而是B）。核心落在 spontaneous hallway conversations（自发性的走廊交谈）消失，对应 C 项 Casual face-to-face exchanges are missing。'
+          },
+          {
+            id: 'l3',
+            tag: '听力盲听实战 3 · Section C 讲座结尾建议句（可穿戴设备）',
+            audioSrc: 'audio/drill_l3.mp3',
+            durationLabel: '00:59',
+            audioCueEn: 'Audio Cue: "To ensure wearable health trackers truly serve patients, engineers must prioritize clear data privacy rules before adding new sensors."',
+            audioCueZh: '听力片段线索：“为了确保可穿戴健康追踪设备真正服务患者，工程师在增加新传感器之前，必须把清晰的数据隐私规则放在首位。”',
+            transcript: [
+              {
+                speaker: 'Speaker',
+                en: 'Before we finish today’s lecture on digital medicine, let us look closely at wearable health trackers, such as smart watches and fitness bands.',
+                zh: '在结束今天关于数字医疗的讲座之前，让我们仔细看看可穿戴健康追踪设备，例如智能手表和运动手环。',
+                isKey: false
+              },
+              {
+                speaker: 'Speaker',
+                en: 'Over the past few years, manufacturers have raced to extend battery life, lower retail prices, and install ever more sensitive heart-rate sensors.',
+                zh: '过去几年间，厂商们争相延长电池续航、降低零售价格，并安装越来越灵敏的心率传感器。',
+                isKey: false
+              },
+              {
+                speaker: 'Speaker',
+                en: 'While these hardware upgrades are impressive, many patients still hesitate to share continuous medical records because they worry about unauthorized leaks.',
+                zh: '虽然这些硬件升级令人印象深刻，但许多患者在分享连续医疗记录时依然犹豫不决，因为他们担心发生未经授权的泄露。',
+                isKey: false
+              },
+              {
+                speaker: 'Speaker',
+                en: 'Ultimately, to ensure wearable health trackers truly serve patients, engineers must prioritize clear data privacy rules before adding new sensors.',
+                zh: '归根结底，为了确保可穿戴健康追踪设备真正服务患者，工程师在增加新传感器之前，必须把清晰的数据隐私规则放在首位。',
+                isKey: true
+              },
+              {
+                speaker: 'Speaker',
+                en: 'Only when users feel their personal health information is genuinely safe will these devices reach their clinical potential.',
+                zh: '只有当用户感到自己的个人健康信息真正安全时，这些设备才能发挥其临床潜力。',
+                isKey: false
+              }
+            ],
+            questionEn: 'What does the speaker advise engineers to do first?',
+            questionZh: '演讲者建议工程师首先做什么？',
+            options: [
+              { en: 'Reduce the retail price of wearable devices.', zh: '降低可穿戴设备的零售价格。' },
+              { en: 'Install more accurate heart-rate sensors.', zh: '安装更精确的心率传感器。' },
+              { en: 'Strengthen protection of users’ personal data.', zh: '加强对用户个人数据的保护。' },
+              { en: 'Extend the battery life of smart watches.', zh: '延长智能手表的电池续航时间。' }
+            ],
+            correct: 2,
+            explanation: '听到结尾建议词 must prioritize ... before ...（必须优先考虑…再做…），核心宾语是 clear data privacy rules，直接同义对应 C 项 Strengthen protection of users’ personal data。'
+          }
         ]
       },
       sec2C: {
@@ -1088,9 +1246,49 @@
         drills: [
           {
             id: 's5_l1',
-            tag: '听力预判实战 1 · 竖扫差异 + 转折信号',
+            tag: '听力预判实战 1 · 竖扫差异 + 转折信号（完整盲听录音）',
+            audioSrc: 'audio/drill_s5_l1.mp3',
+            durationLabel: '01:08',
             audioCueEn: 'Speaker: Many listeners assume that longer study sessions automatically produce better grades. Actually, breaking study into focused twenty-five-minute blocks with short breaks improves recall far more.',
             audioCueZh: '音频关键句：许多听众以为学习时间越长成绩自然越好。事实上，把学习拆成专注的 25 分钟模块并穿插短暂休息，对记忆提取的提升远大于此。',
+            transcript: [
+              {
+                speaker: 'Woman',
+                en: 'Professor Lee, final exams are coming up soon. Many of my classmates are studying nonstop for several hours each night to cover every chapter.',
+                zh: '李教授，期末考试快到了。我的很多同学每晚都在连续不停地学习好几个小时，好把每一章都看完。',
+                isKey: false
+              },
+              {
+                speaker: 'Man',
+                en: 'I see that quite often, Maya. Some students even consider skipping breaks before major examinations because they feel guilty whenever they pause.',
+                zh: '我经常看到这种情况，玛雅。有些学生在大考前甚至考虑跳过所有休息，因为一停下来就觉得内疚。',
+                isKey: false
+              },
+              {
+                speaker: 'Woman',
+                en: 'Others think reviewing notes only once a month is enough if they read slowly. What routine actually works best?',
+                zh: '还有些人觉得只要慢慢读，每月只复习一次笔记就够了。到底哪种学习节奏最有效？',
+                isKey: false
+              },
+              {
+                speaker: 'Man',
+                en: 'Well, reviewing once a month lets key details fade, while marathon sessions quickly exhaust your working memory.',
+                zh: '嗯，每月只复习一次会让关键细节遗忘，而马拉松式的连续苦学则会很快耗尽你的工作记忆。',
+                isKey: false
+              },
+              {
+                speaker: 'Man',
+                en: 'Many listeners assume that longer study sessions automatically produce better grades. Actually, breaking study into focused twenty-five-minute blocks with short breaks improves recall far more.',
+                zh: '许多听众以为学习时间越长成绩自然越好。事实上，把学习拆成专注的 25 分钟模块并穿插短暂休息，对记忆提取的提升远大于此。',
+                isKey: true
+              },
+              {
+                speaker: 'Woman',
+                en: 'That makes complete sense. So short focused sessions followed by brief rests really do keep the brain sharper.',
+                zh: '这完全说得通。所以短时专注学习配合短暂休息，确实能让大脑保持更敏锐。',
+                isKey: false
+              }
+            ],
             questionEn: 'What does the speaker recommend for better recall?',
             questionZh: '演讲者建议采取什么方式以提升记忆提取效果？',
             options: [
@@ -1104,9 +1302,43 @@
           },
           {
             id: 's5_l2',
-            tag: '听力预判实战 2 · 反义二选一与讲座总结',
+            tag: '听力预判实战 2 · 反义二选一与讲座总结（完整盲听录音）',
+            audioSrc: 'audio/drill_s5_l2.mp3',
+            durationLabel: '01:02',
             audioCueEn: 'Lecturer: To sum up, urban trees do far more than decorate streets; they cool neighborhoods during heat waves and lower household electricity bills.',
             audioCueZh: '讲座结尾句：总而言之，城市树木远不止美化街道；它们能在热浪期间为社区降温并降低家庭电费账单。',
+            transcript: [
+              {
+                speaker: 'Lecturer',
+                en: 'Today, let us examine why urban planners are rethinking the value of planting trees along city streets.',
+                zh: '今天，让我们来探讨为什么城市规划者正在重新审视在城市街道旁种树的价值。',
+                isKey: false
+              },
+              {
+                speaker: 'Lecturer',
+                en: 'In the past, some officials treated street trees merely as visual decoration, while critics warned that pruning branches and clearing leaves raise city maintenance costs.',
+                zh: '过去，一些官员仅仅把行道树视为视觉装饰，而批评者则警告说，修剪树枝和清理落叶会增加市政维护成本。',
+                isKey: false
+              },
+              {
+                speaker: 'Lecturer',
+                en: 'Meanwhile, when intense summer heat waves arrive, many households simply buy cooling fans and run air conditioners longer.',
+                zh: '与此同时，当夏季强烈热浪来袭时，许多家庭只是购买电风扇并更长时间地开启空调。',
+                isKey: false
+              },
+              {
+                speaker: 'Lecturer',
+                en: 'Yet field measurements across several cities show that shady tree canopies noticeably reduce street temperatures and shield apartment walls from direct sunlight.',
+                zh: '然而多个城市的实地测量表明，浓密的树冠能显著降低街道温度，并遮挡阳光直射公寓外墙。',
+                isKey: false
+              },
+              {
+                speaker: 'Lecturer',
+                en: 'To sum up, urban trees do far more than decorate streets; they cool neighborhoods during heat waves and lower household electricity bills.',
+                zh: '总而言之，城市树木远不止美化街道；它们能在热浪期间为社区降温并降低家庭电费账单。',
+                isKey: true
+              }
+            ],
             questionEn: 'What is the main point of the lecturer’s conclusion?',
             questionZh: '演讲者结论的核心观点是什么？',
             options: [
@@ -1194,6 +1426,125 @@
       }
     }
   };
+
+  /* 🌙 睡前磨耳朵 5 轨真人语音专辑（与 audio/bedtime_01~05.mp3 严格对齐，零废话快语速） */
+  global.BEDTIME_TRACKS = [
+    {
+      id: 'bedtime-01',
+      title: '01 · 阅读态度与强转折 15 词磨耳',
+      subtitle: '美音 + 英音 + 快中文直出 · 阅读态度与强转折核心 15 词',
+      durationLabel: '01:21',
+      audioSrc: 'audio/bedtime_01_vocab_a.mp3',
+      lyrics: [
+        { en: 'skeptical', zh: '怀疑的，持保留态度的' },
+        { en: 'cautious', zh: '谨慎的，小心的' },
+        { en: 'critical', zh: '批评的，至关重要的' },
+        { en: 'objective', zh: '客观的，目标' },
+        { en: 'optimistic', zh: '乐观的' },
+        { en: 'disappointed', zh: '失望的，沮丧的' },
+        { en: 'approving', zh: '赞许的，认可的' },
+        { en: 'concerned', zh: '担忧的，关切的' },
+        { en: 'whereas', zh: '然而，鉴于，表对比' },
+        { en: 'nevertheless', zh: '尽管如此，然而' },
+        { en: 'conversely', zh: '相反地' },
+        { en: 'paradoxically', zh: '矛盾的是，反常地' },
+        { en: 'albeit', zh: '尽管，虽然，接短语' },
+        { en: 'notwithstanding', zh: '尽管，虽然' },
+        { en: 'instead', zh: '反而，取而代之' }
+      ]
+    },
+    {
+      id: 'bedtime-02',
+      title: '02 · 因果逻辑与写作高频 15 词磨耳',
+      subtitle: '美音 + 英音 + 快中文（含保底替换词）· 因果逻辑与写作高频 15 词',
+      durationLabel: '01:43',
+      audioSrc: 'audio/bedtime_02_vocab_b.mp3',
+      lyrics: [
+        { en: 'attribute', zh: '把某事归因于' },
+        { en: 'stem', zh: '源自，起源于' },
+        { en: 'trigger', zh: '引发，触发' },
+        { en: 'consequence', zh: '后果，负面结果' },
+        { en: 'inevitably', zh: '不可避免地，必然地' },
+        { en: 'undermine', zh: '逐渐削弱，破坏' },
+        { en: 'alleviate', zh: '缓解，减轻' },
+        { en: 'indispensable (backup: necessary)', zh: '不可或缺的（保底用 necessary）' },
+        { en: 'cultivate (backup: develop)', zh: '培养能力或习惯（保底用 develop）' },
+        { en: 'profound (backup: deep)', zh: '深远的，深刻的（保底用 deep）' },
+        { en: 'resilience (backup: strength)', zh: '韧性，抗压恢复力（保底用 strength）' },
+        { en: 'perspective (backup: opinion)', zh: '视角，观点（保底用 opinion）' },
+        { en: 'sustainable (backup: lasting)', zh: '可持续的，长期可维持的（保底用 lasting）' },
+        { en: 'perseverance (backup: effort)', zh: '毅力，坚持不懈（保底用 effort）' },
+        { en: 'prioritize (backup: focus on)', zh: '优先考虑，把某事放首位（保底用 focus on）' }
+      ]
+    },
+    {
+      id: 'bedtime-03',
+      title: '03 · 真题长对话与学术讲座纯英串烧',
+      subtitle: '0 中文废话 · 4 段考场语速磨耳（城市树木 / 博物馆 / 远程办公 / 可穿戴设备）',
+      durationLabel: '03:31',
+      audioSrc: 'audio/bedtime_03_listening.mp3',
+      lyrics: [
+        { en: 'Part one. Today, let us explore why urban trees grow faster yet die younger than forest trees.', zh: '【Part 1 · 城市树木】今天，让我们探讨为什么城市里的树木长得更快却死得更早。' },
+        { en: 'At first glance, warmer city air and regular watering appear helpful for young saplings.', zh: '乍一看，更温暖的城市空气和定期浇水似乎对幼苗有益。' },
+        { en: 'Surprisingly, excessive street lighting disrupts trees’ seasonal dormancy and weakens frost resistance.', zh: '令人惊讶的是，过度的街道照明会打乱树木的季节性休眠，并削弱抗冻能力。' },
+        { en: 'Ultimately, smart city planning should balance artificial lighting with ecological rhythms.', zh: '归根结底，智慧城市规划应当在人工照明与生态节律之间取得平衡。' },
+        { en: 'Part two. Hi Claire, I heard the municipal museum just wrapped up its spring renovation. Did the west wing stay open to the public?', zh: '【Part 2 · 博物馆翻修】嗨，克莱尔，我听说市立博物馆刚完成春季翻修，西翼还一直向公众开放吗？' },
+        { en: 'Yes, thankfully. The contractors worked in stages, so the west wing stayed open the entire time and visitors were really happy with the new lighting.', zh: '是的，幸好一直开着。承包商分阶段施工，西翼全程开放，游客们对新照明也很满意。' },
+        { en: 'That sounds ideal. I was worried people might complain about construction noise or that the city council might delay the expansion proposal.', zh: '听起来真理想。我原担心人们会抱怨施工噪音，或市议会推迟扩建提案。' },
+        { en: 'Actually, the council approved our plan months ago, and the noise barriers worked surprisingly well. However, we did run into a serious financial headache.', zh: '其实市议会几个月前就批准了方案，隔音屏障也出奇地好。不过我们遇到了棘手的财务难题。' },
+        { en: 'Oh no, what happened? Did the new gallery displays turn out too costly?', zh: '天哪，怎么回事？是新展厅陈列费用太高了吗？' },
+        { en: 'Not the displays. While the museum renovated its west wing smoothly, the original roof repairs exceeded the municipal budget by nearly forty percent.', zh: '不是陈列问题。虽然西翼翻修顺利，但原有屋顶修缮超出了市政预算近百分之四十。' },
+        { en: 'Part three. Today, let us examine a puzzling trend in modern workplaces: why do remote teams often struggle to generate breakthrough ideas?', zh: '【Part 3 · 远程办公】今天，我们探讨现代职场一个令人困惑的趋势：为什么远程团队往往难以产生突破性想法？' },
+        { en: 'When innovation slows down, many managers first blame video software that crashes during brainstorming, or they suspect that employees work shorter hours at home.', zh: '当创新放缓时，许多管理者先责怪视频软件崩溃，或怀疑员工在家工作时间变短。' },
+        { en: 'Yet recent productivity data reveals that remote staff actually log longer daily hours and complete routine tasks efficiently.', zh: '然而近期生产力数据显示，远程员工实际上每天工作更久，也能高效完成日常任务。' },
+        { en: 'However, the primary reason remote teams lose creative spark is not poor software, but the disappearance of spontaneous hallway conversations.', zh: '然而，远程团队失去创意火花的根本原因并不是软件不好用，而是自发性的走廊闲聊消失了。' },
+        { en: 'Without those brief, unplanned chats between meetings, colleagues rarely stumble upon fresh connections across different departments.', zh: '缺少了会议间隙那些简短随意的交谈，同事们很少能偶然碰撞出跨部门的新鲜灵感。' },
+        { en: 'Part four. Before we finish today’s lecture on digital medicine, let us look closely at wearable health trackers, such as smart watches and fitness bands.', zh: '【Part 4 · 可穿戴设备】在结束今天关于数字医疗的讲座前，我们来看看智能手表和运动手环等可穿戴健康追踪设备。' },
+        { en: 'Over the past few years, manufacturers have raced to extend battery life, lower retail prices, and install ever more sensitive heart-rate sensors.', zh: '过去几年间，厂商争相延长续航、降低零售价，并安装更灵敏的心率传感器。' },
+        { en: 'While these hardware upgrades are impressive, many patients still hesitate to share continuous medical records because they worry about unauthorized leaks.', zh: '虽然硬件升级令人印象深刻，但许多患者在分享连续医疗记录时依然犹豫，因为担心未经授权的泄露。' },
+        { en: 'Ultimately, to ensure wearable health trackers truly serve patients, engineers must prioritize clear data privacy rules before adding new sensors.', zh: '归根结底，为确保可穿戴设备真正服务患者，工程师在增加新传感器前必须把清晰的数据隐私规则放在首位。' },
+        { en: 'Only when users feel their personal health information is genuinely safe will these devices reach their clinical potential.', zh: '只有当用户感到个人健康信息真正安全时，这些设备才能发挥其临床潜力。' }
+      ]
+    },
+    {
+      id: 'bedtime-04',
+      title: '04 · 写作 7 句万能三段式骨架循环',
+      subtitle: '英文功能句 + 快中文大意直出 · 独立思考与技术创新通用示范',
+      durationLabel: '02:04',
+      audioSrc: 'audio/bedtime_04_writing7.mp3',
+      lyrics: [
+        { en: 'Currently, an increasing number of individuals have come to recognize the immense significance of independent thinking, which sparks widespread discussion across society.', zh: '如今，越来越多的人已经认识到独立思考的巨大意义，这在全社会引发了广泛讨论。' },
+        { en: 'From my perspective, embracing technological innovation serves as an indispensable driving force behind both personal advancement and social progress.', zh: '在我看来，拥抱技术创新是推动个人进步与社会发展的不可或缺的动力。' },
+        { en: 'This phenomenon can primarily be attributed to the fact that modern knowledge updates rapidly, enabling individuals to fulfill their potential more effectively.', zh: '这一现象主要归因于现代知识更新迅速，从而使个人能够更高效地发挥潜力。' },
+        { en: 'Furthermore, cultivating independent thinking fosters lasting resilience, without which one can hardly thrive in an increasingly competitive era.', zh: '此外，培养独立思考能够塑造持久的韧性，缺乏它便难以在竞争日益激烈的时代茁壮成长。' },
+        { en: 'Conversely, without continuous innovation, it would be exceedingly difficult for young people to adapt to rapid changes or achieve lasting breakthroughs.', zh: '相反，如果没有持续创新，年轻人将极难适应快速变化或取得持久突破。' },
+        { en: 'Therefore, concerted efforts are required: on the one hand, individuals should proactively embrace new tools; on the other hand, schools and authorities ought to provide supportive platforms.', zh: '因此，需要各方齐心协力：一方面，个人应当积极主动地拥抱新工具；另一方面，学校和有关部门应当提供支持平台。' },
+        { en: 'Only in this way can we truly unlock the full potential of lifelong learning and embrace a more promising future.', zh: '唯有如此，我们才能真正释放终身学习的全部潜力，并拥抱更加光明美好的未来。' }
+      ]
+    },
+    {
+      id: 'bedtime-05',
+      title: '05 · 汉译英 12 个中国主题必背词块速听',
+      subtitle: '快中文 + 英文两遍直出 · 高频主题词块极速磨耳',
+      durationLabel: '01:20',
+      audioSrc: 'audio/bedtime_05_trans12.mp3',
+      lyrics: [
+        { en: 'high-speed railway network', zh: '高铁网络' },
+        { en: 'mobile payment', zh: '移动支付' },
+        { en: 'compulsory education', zh: '义务教育' },
+        { en: 'rural revitalization', zh: '乡村振兴' },
+        { en: 'carbon neutrality, cut emissions', zh: '碳中和，减排' },
+        { en: 'cultural heritage', zh: '文化遗产' },
+        { en: 'reform and opening-up', zh: '改革开放' },
+        { en: 'living standards have risen', zh: '生活水平提升' },
+        { en: 'traditional virtues', zh: '传统美德' },
+        { en: 'narrow the urban-rural gap', zh: '城乡差距缩小' },
+        { en: 'green commuting, eco-friendly travel', zh: '绿色出行' },
+        { en: 'enjoy a long history', zh: '历史悠久' }
+      ]
+    }
+  ];
+  global.OPENCET_DATA.bedtimeTracks = global.BEDTIME_TRACKS;
 
 
 
@@ -2279,7 +2630,37 @@
     "written": "write",
     "years": "year",
     "younger": "young",
-    "zones": "zone"
+    "zones": "zone",
+    "bands": "band",
+    "barriers": "barrier",
+    "branches": "branch",
+    "canopies": "canopy",
+    "chats": "chat",
+    "colleagues": "colleague",
+    "conditioners": "conditioner",
+    "connections": "connection",
+    "contractors": "contractor",
+    "departments": "department",
+    "details": "detail",
+    "displays": "display",
+    "efficiently": "efficient",
+    "heard": "hear",
+    "leaks": "leak",
+    "manufacturers": "manufacturer",
+    "measurements": "measurement",
+    "meetings": "meeting",
+    "pruning": "prune",
+    "puzzling": "puzzle",
+    "raced": "race",
+    "records": "record",
+    "rethinking": "rethink",
+    "saplings": "sapling",
+    "thankfully": "thankful",
+    "treated": "treat",
+    "walls": "wall",
+    "warmer": "warm",
+    "worked": "work",
+    "wrapped": "wrap"
   };
 
   global.CET_GLOSSARY = {
@@ -3611,6 +3992,93 @@
     "yield": { phonetic: "/jiːld/", pos: "v. / n.", zh: "产生；带来；屈服；产量", usage: "熟词僻义：yield insights / positive results（产生洞见/积极结果）。" },
     "young": { phonetic: "/jʌŋ/", pos: "adj.", zh: "年轻的", usage: "常见搭配 young people（年轻人）、younger shoppers（年轻购物者）。" },
     "zero": { phonetic: "/ˈzɪərəʊ/", pos: "num. / adj.", zh: "零", usage: "zero-waste（零废弃）。" },
-    "zone": { phonetic: "/zəʊn/", pos: "n.", zh: "区域；地带", usage: "study zones（自习区）。" }
+    "zone": { phonetic: "/zəʊn/", pos: "n.", zh: "区域；地带", usage: "study zones（自习区）。" },
+    "ago": { phonetic: "/əˈɡəʊ/", pos: "adv.", zh: "以前；距今", usage: "放在时间段之后，如 months ago（几个月前），常提示一般过去时。" },
+    "air": { phonetic: "/eər/", pos: "n.", zh: "空气；氛围", usage: "warmer city air（更温暖的城市空气）。" },
+    "along": { phonetic: "/əˈlɒŋ/", pos: "prep. / adv.", zh: "沿着；顺着", usage: "along city streets（沿着城市街道）。" },
+    "apartment": { phonetic: "/əˈpɑːtmənt/", pos: "n.", zh: "公寓；住宅楼", usage: "apartment walls（公寓外墙）。" },
+    "arrive": { phonetic: "/əˈraɪv/", pos: "v.", zh: "到达；来临", usage: "when heat waves arrive（当热浪来袭时），不及物动词。" },
+    "backup": { phonetic: "/ˈbækʌp/", pos: "n. / adj.", zh: "备用；保底替换", usage: "写作卡壳忘词时立刻启用的保底替换方案。" },
+    "band": { phonetic: "/bænd/", pos: "n.", zh: "手环；带；波段", usage: "fitness bands（运动手环）。" },
+    "barrier": { phonetic: "/ˈbæriər/", pos: "n.", zh: "屏障；障碍", usage: "noise barriers（隔音屏障）、language barriers（语言障碍）。" },
+    "blame": { phonetic: "/bleɪm/", pos: "v. / n.", zh: "责怪；归咎于", usage: "常用搭配 blame A for B（因 B 责怪 A），听力中常在后面被反转。" },
+    "branch": { phonetic: "/brɑːntʃ/", pos: "n.", zh: "树枝；分支机构", usage: "pruning branches（修剪树枝），复数 branches。" },
+    "canopy": { phonetic: "/ˈkænəpi/", pos: "n.", zh: "树冠；天篷", usage: "shady tree canopies（浓密的树冠），复数 canopies。" },
+    "chapter": { phonetic: "/ˈtʃæptər/", pos: "n.", zh: "章节；时期", usage: "cover every chapter（复习每一章）。" },
+    "chat": { phonetic: "/tʃæt/", pos: "n. / v.", zh: "闲聊；交谈", usage: "unplanned chats（随意的闲聊）。" },
+    "claire": { phonetic: "/kleər/", pos: "n.", zh: "克莱尔（人名）", usage: "四六级长对话常见女性人名。" },
+    "classmate": { phonetic: "/ˈklɑːsmeɪt/", pos: "n.", zh: "同班同学", usage: "my classmates（我的同学们）。" },
+    "clinical": { phonetic: "/ˈklɪnɪkl/", pos: "adj.", zh: "临床的；医学观察的", usage: "clinical potential（临床潜力）、clinical trials（临床试验）。" },
+    "colleague": { phonetic: "/ˈkɒliːɡ/", pos: "n.", zh: "同事；同僚", usage: "写作与听力高频职场名词，对应 coworkers。" },
+    "conditioner": { phonetic: "/kənˈdɪʃənər/", pos: "n.", zh: "空调机；调节器", usage: "air conditioners（空调）。" },
+    "connection": { phonetic: "/kəˈnekʃn/", pos: "n.", zh: "联系；灵感关联", usage: "fresh connections（新鲜的想法关联/联系）。" },
+    "consider": { phonetic: "/kənˈsɪdər/", pos: "v.", zh: "考虑；认为", usage: "固定搭配 consider doing sth.（考虑做某事，后接动名词）。" },
+    "contractor": { phonetic: "/kənˈtræktər/", pos: "n.", zh: "承包商；施工方", usage: "由 contract（合同）派生，听力工程场景高频词。" },
+    "cover": { phonetic: "/ˈkʌvər/", pos: "v. / n.", zh: "覆盖；囊括；复习到", usage: "cover every chapter（覆盖每一章）。" },
+    "department": { phonetic: "/dɪˈpɑːtmənt/", pos: "n.", zh: "部门；院系", usage: "across different departments（跨不同部门）。" },
+    "detail": { phonetic: "/ˈdiːteɪl/", pos: "n.", zh: "细节；详情", usage: "key details（关键细节）。" },
+    "display": { phonetic: "/dɪˈspleɪ/", pos: "n. / v.", zh: "陈列；展览；展示", usage: "gallery displays（展厅陈列）。" },
+    "efficient": { phonetic: "/ɪˈfɪʃnt/", pos: "adj.", zh: "高效的；有效率的", usage: "副词 efficiently（高效地），名词 efficiency（效率）。" },
+    "entire": { phonetic: "/ɪnˈtaɪər/", pos: "adj.", zh: "全部的；整个的", usage: "the entire time（自始至终、全程）。" },
+    "examine": { phonetic: "/ɪɡˈzæmɪn/", pos: "v.", zh: "探讨；检验；审查", usage: "听力讲座开头高频动作词：let us examine...（让我们探讨…）。" },
+    "exhaust": { phonetic: "/ɪɡˈzɔːst/", pos: "v. / n.", zh: "耗尽；使精疲力竭", usage: "exhaust your working memory（耗尽工作记忆）。" },
+    "fade": { phonetic: "/feɪd/", pos: "v.", zh: "逐渐消退；褪色", usage: "let key details fade（让关键细节淡忘）。" },
+    "final": { phonetic: "/ˈfaɪnl/", pos: "adj. / n.", zh: "最终的；期末考试", usage: "final exams（期末考试）。" },
+    "finish": { phonetic: "/ˈfɪnɪʃ/", pos: "v. / n.", zh: "结束；完成", usage: "后接动名词 doing，不接 to do。" },
+    "gallery": { phonetic: "/ˈɡæləri/", pos: "n.", zh: "画廊；展厅", usage: "museum gallery（博物馆展厅）。" },
+    "glance": { phonetic: "/ɡlɑːns/", pos: "n. / v.", zh: "一瞥；扫视", usage: "听力讲座高频词组 at first glance（乍一看），后面常紧跟反转！" },
+    "guilty": { phonetic: "/ˈɡɪlti/", pos: "adj.", zh: "内疚的；有罪的", usage: "feel guilty（感到内疚）。" },
+    "happy": { phonetic: "/ˈhæpi/", pos: "adj.", zh: "满意的；高兴的", usage: "be happy with...（对…感到满意）。" },
+    "hardware": { phonetic: "/ˈhɑːdweər/", pos: "n.", zh: "硬件（设备）", usage: "不可数名词！hardware upgrades（硬件升级）。" },
+    "headache": { phonetic: "/ˈhedeɪk/", pos: "n.", zh: "棘手难题；头痛", usage: "听力口语高频隐喻：financial headache（财务难题）。" },
+    "hear": { phonetic: "/hɪər/", pos: "v.", zh: "听说；听到", usage: "过去式及过去分词均为 heard。" },
+    "hesitate": { phonetic: "/ˈhezɪteɪt/", pos: "v.", zh: "犹豫；迟疑", usage: "常用搭配 hesitate to do sth.（对做某事犹豫不决）。" },
+    "hi": { phonetic: "/haɪ/", pos: "interj.", zh: "嗨；你好", usage: "长对话开头打招呼常用词。" },
+    "ideal": { phonetic: "/aɪˈdiːəl/", pos: "adj.", zh: "理想的；完美的", usage: "That sounds ideal.（听起来很理想），听力常用于先抑后扬转折前。" },
+    "leak": { phonetic: "/liːk/", pos: "n. / v.", zh: "泄露；漏洞", usage: "data leaks（数据泄露），常见于隐私安全类讲座。" },
+    "lee": { phonetic: "/liː/", pos: "n.", zh: "李（姓氏）", usage: "校园对话中常见教授姓氏，如 Professor Lee。" },
+    "log": { phonetic: "/lɒɡ/", pos: "v. / n.", zh: "记录；工作（时长）", usage: "log longer hours（记录更长的工作时间）。" },
+    "man": { phonetic: "/mæn/", pos: "n.", zh: "男士；人类", usage: "听力长对话常见说话人标识。" },
+    "manufacturer": { phonetic: "/ˌmænjuˈfæktʃərər/", pos: "n.", zh: "制造商；厂商", usage: "由 manufacture（制造）派生，听力科技产品类高频词。" },
+    "marathon": { phonetic: "/ˈmærəθən/", pos: "n. / adj.", zh: "马拉松式的；持久战", usage: "marathon sessions（马拉松式长时间学习）。" },
+    "maya": { phonetic: "/ˈmaɪə/", pos: "n.", zh: "玛雅（人名）", usage: "校园对话中常见女性学生人名。" },
+    "meanwhile": { phonetic: "/ˈmiːnwaɪl/", pos: "adv.", zh: "与此同时", usage: "听力讲座并列转折过渡高频词。" },
+    "measurement": { phonetic: "/ˈmeʒəmənt/", pos: "n.", zh: "测量；测量结果", usage: "field measurements（实地测量数据）。" },
+    "medicine": { phonetic: "/ˈmedsn/", pos: "n.", zh: "医学；药物", usage: "digital medicine（数字医疗）。" },
+    "meeting": { phonetic: "/ˈmiːtɪŋ/", pos: "n.", zh: "会议；碰头会", usage: "between meetings（会议间隙）。" },
+    "oh": { phonetic: "/əʊ/", pos: "interj.", zh: "哦；天哪", usage: "长对话中表达惊讶或同情的语气词。" },
+    "others": { phonetic: "/ˈʌðərz/", pos: "pron.", zh: "其他人；另一些人", usage: "Some..., while others...（一些人…而另一些人…）。" },
+    "past": { phonetic: "/pɑːst/", pos: "adj. / n. / prep.", zh: "过去的；经过", usage: "over the past few years（在过去几年里），常配合现在完成时。" },
+    "pause": { phonetic: "/pɔːz/", pos: "v. / n.", zh: "暂停；停顿", usage: "whenever they pause（每当停下来休息时）。" },
+    "professor": { phonetic: "/prəˈfesər/", pos: "n.", zh: "教授", usage: "校园对话高频称呼，缩写 Prof.。" },
+    "prune": { phonetic: "/pruːn/", pos: "v.", zh: "修剪；削减", usage: "pruning branches（修剪树枝）。" },
+    "puzzle": { phonetic: "/ˈpʌzl/", pos: "v. / n.", zh: "使困惑；谜题", usage: "形容词 puzzling（令人困惑的），区分 puzzled（感到困惑的，态度题黑名单词）。" },
+    "quite": { phonetic: "/kwaɪt/", pos: "adv.", zh: "相当；完全", usage: "quite often（相当频繁）。" },
+    "race": { phonetic: "/reɪs/", pos: "v. / n.", zh: "争相；竞速；比赛", usage: "manufacturers have raced to...（厂商争相去…）。" },
+    "record": { phonetic: "/ˈrekɔːd; rɪˈkɔːd/", pos: "n. / v.", zh: "记录（n.）；录制（v.）", usage: "medical records（医疗记录），注意名词重音在前、动词在后。" },
+    "rethink": { phonetic: "/ˌriːˈθɪŋk/", pos: "v.", zh: "重新审视；再思考", usage: "rethinking the value of...（重新审视…的价值）。" },
+    "safe": { phonetic: "/seɪf/", pos: "adj.", zh: "安全的；可靠的", usage: "名词 safety（安全），副词 safely。" },
+    "sapling": { phonetic: "/ˈsæplɪŋ/", pos: "n.", zh: "幼苗；树苗", usage: "young saplings（幼小树苗）。" },
+    "sense": { phonetic: "/sens/", pos: "n. / v.", zh: "道理；感觉；意义", usage: "口语高频表达 make sense（有道理、说得通）。" },
+    "sensitive": { phonetic: "/ˈsensətɪv/", pos: "adj.", zh: "灵敏的；敏感的", usage: "sensitive sensors（灵敏传感器）；be sensitive to（对…敏感）。" },
+    "shady": { phonetic: "/ˈʃeɪdi/", pos: "adj.", zh: "浓荫蔽日的；阴凉的", usage: "shady tree canopies（浓荫树冠）。" },
+    "shield": { phonetic: "/ʃiːld/", pos: "v. / n.", zh: "遮挡；保护；盾牌", usage: "shield A from B（保护 A 免受 B 侵害）。" },
+    "simply": { phonetic: "/ˈsɪmpli/", pos: "adv.", zh: "只是；仅仅；简直", usage: "simply buy...（只是去买…）。" },
+    "struggle": { phonetic: "/ˈstrʌɡl/", pos: "v. / n.", zh: "难以做到；挣扎；奋斗", usage: "固定搭配 struggle to do sth.（艰难地去做某事）。" },
+    "stumble": { phonetic: "/ˈstʌmbl/", pos: "v.", zh: "偶然发现；绊倒", usage: "听力高频短语 stumble upon（偶然遇到/碰撞出灵感）。" },
+    "summer": { phonetic: "/ˈsʌmər/", pos: "n.", zh: "夏季；夏天", usage: "summer heat waves（夏季热浪）。" },
+    "sunlight": { phonetic: "/ˈsʌnlaɪt/", pos: "n.", zh: "阳光；日光", usage: "不可数名词，direct sunlight（直射阳光）。" },
+    "suspect": { phonetic: "/səˈspekt/", pos: "v. / n.", zh: "怀疑；猜想", usage: "听力长句常用 suspect that...（怀疑/猜测…）。" },
+    "thankful": { phonetic: "/ˈθæŋkfl/", pos: "adj.", zh: "欣慰的；感激的", usage: "副词 thankfully（幸好、值得庆幸地）。" },
+    "treat": { phonetic: "/triːt/", pos: "v.", zh: "把…视为；对待；治疗", usage: "固定搭配 treat A as B（把 A 当作 B）。" },
+    "unauthorized": { phonetic: "/ʌnˈɔːθəraɪzd/", pos: "adj.", zh: "未经授权的", usage: "unauthorized leaks（未经授权的数据泄露）。" },
+    "unplanned": { phonetic: "/ˌʌnˈplænd/", pos: "adj.", zh: "计划外的；随意的", usage: "unplanned chats（随意的交谈），等价于 spontaneous。" },
+    "visual": { phonetic: "/ˈvɪʒuəl/", pos: "adj.", zh: "视觉的；直观的", usage: "visual decoration（视觉装饰）。" },
+    "wall": { phonetic: "/wɔːl/", pos: "n.", zh: "墙；墙壁", usage: "apartment walls（公寓外墙）。" },
+    "warm": { phonetic: "/wɔːm/", pos: "adj. / v.", zh: "温暖的；变暖", usage: "比较级 warmer（更温暖的）。" },
+    "whenever": { phonetic: "/wenˈevər/", pos: "conj.", zh: "每当；无论何时", usage: "引导时间状语从句，不与 will 连用表将来。" },
+    "woman": { phonetic: "/ˈwʊmən/", pos: "n.", zh: "女士；女性", usage: "复数 women；听力长对话常见说话人标识。" },
+    "work": { phonetic: "/wɜːk/", pos: "v. / n.", zh: "运转；奏效；工作", usage: "不可数名词表“工作”，熟词僻义作动词表“起作用/奏效”。" },
+    "wrap": { phonetic: "/ræp/", pos: "v.", zh: "完成；包裹", usage: "听力高频短语 wrap up（完成、收尾），过去式 wrapped。" }
   };
 })(window);

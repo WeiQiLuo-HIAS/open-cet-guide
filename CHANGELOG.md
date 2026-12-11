@@ -2,6 +2,24 @@
 
 All notable changes to **OpenCET** will be documented in this file.
 
+## [v1.2.0] - 2026-12-11
+
+### Added & Changed
+- **Zero-Privacy Authentic Blind-Listening Drills (Stage 2 & Stage 5)**:
+  - Synthesized 5 full-length exam-style MP3 recordings (`audio/drill_l1.mp3`, `audio/drill_l2.mp3`, `audio/drill_l3.mp3`, `audio/drill_s5_l1.mp3`, `audio/drill_s5_l2.mp3`) with multi-accent voices (`en-US` / `en-GB` / `en-AU`) and full bilingual line-by-line `transcript` metadata (`isKey` highlights).
+  - Embedded `.listen-player` controls (`▶ 播放录音` / `⏸ 暂停`, seekbar slider, time display, `↺ -5s`, `🔁 重听本题`, `0.85x / 1.0x / 1.15x` speed) directly inside listening drills in Stage 2 (`2-2`) and Stage 5 (`5-1`).
+  - Hidden English transcript, spoken `Question:`, and A/B/C/D Chinese translations by default before answering (`is-hidden-transcript` & `is-hidden-trans`), with `[📜 查看听力英文原文与提问]` and `[👁️ 查看本题中文译文]` toggles and automatic full expansion + key-sentence highlighting upon answering.
+- **Built-in 5-Track Bedtime Audio Player (`#bedtimeOverlay`)**:
+  - Synthesized 5 zero-privacy, zero-fluff bedtime MP3 tracks (`audio/bedtime_01_vocab_a.mp3`, `audio/bedtime_02_vocab_b.mp3`, `audio/bedtime_03_listening.mp3`, `audio/bedtime_04_writing7.mp3`, `audio/bedtime_05_trans12.mp3`) featuring fast, direct Chinese definitions (`16kHz` with standard 288-byte MPEG-2 Mono Xing headers) and pure-English listening excerpts (`24kHz` 64kbps).
+  - Added `🌙 睡前磨耳朵` top-bar button and Stage 4 / Stage 5 entry cards with 5-track playlist switching, sequential/single-track loop, `0.85x / 1.0x / 1.15x` speed, sleep timer (`不定时` / `播完本首` / `10分钟` / `20分钟` / `30分钟` auto-pause & mute), dark eye-care toggle, `navigator.mediaSession` lock-screen controls, collapsible bilingual lyrics supporting `.cet-word` click-to-lookup (`#vocabOverlay` `z-index: 105` above `#bedtimeOverlay`), and strict mutual exclusion across all three audio channels.
+- **100.00% Offline Glossary Coverage**: Expanded `CET_GLOSSARY` and `CET_LEMMA_MAP` to cover 100.00% of non-basic English words across all new listening transcripts and bedtime lyrics.
+- **Tooling, Portable Packaging & GitHub Pages**:
+  - Added `scripts/generate_audio.py` and `audio/manifest.json`.
+  - Updated `scripts/dsh_bridge_server.js` with `.mp3` MIME type and HTTP `Range` (`206 Partial Content` + `Accept-Ranges: bytes`) seek support.
+  - Updated `scripts/build_portable.py` to inline all `audio/*.mp3` tracks into `window.CET_EMBEDDED_AUDIO` inside `docs/demo/index.html` for full offline playback via `resolveAudioSrc(path)`.
+  - Updated `.github/workflows/pages.yml` (preserving the 2-job `build` + `deploy` architecture) to copy `audio/` into `_site/audio`.
+  - Expanded `scripts/audit_opensource.js` to validate all MP3 files, blind-listening defaults, bedtime player rendering, mutual audio exclusion, and countdown timer auto-pause/mute behavior.
+
 ## [v1.1.0] - 2026-12-11
 
 ### Added & Changed

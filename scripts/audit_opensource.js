@@ -35,13 +35,16 @@ function collectRepoFiles(dir, out = []) {
 
 // 1. 绝对零个人隐私红线扫描
 console.log('=== 1. 全仓绝对零个人隐私红线扫描 ===');
-const PRIVACY_REGEX = /(黎梓雯|梓雯|女朋友|女友|男朋友|男友|宝贝|贴士|申博|博士|考博|导师|组会|实验室|仪器间|离心|核磁|光催化|化材|杭高院|2026-12-12|12月12日|12月10日|周四|周五|周六|360\+|444)/g;
+const PRIVACY_REGEX = /(黎梓雯|梓雯|女朋友|女友|男朋友|男友|宝贝|贴士|申博|博士|考博|导师|组会|实验室|仪器间|离心|核磁|光催化|化材|杭高院|2026-12-12|12月12日|12月10日|周四|周五|周六|明天考试|360\+|444)/g;
 const allFiles = collectRepoFiles(ROOT_DIR);
 const privacyHits = [];
 
 for (const fp of allFiles) {
   if (path.resolve(fp) === path.resolve(AUDIT_PATH)) continue;
-  const content = fs.readFileSync(fp, 'utf8');
+  let content = fs.readFileSync(fp, 'utf8');
+  if (fp.endsWith('.html')) {
+    content = content.replace(/data:audio\/mpeg;base64,[A-Za-z0-9+/=]+/g, 'data:audio/mpeg;base64,STRIPPED');
+  }
   const matches = content.match(PRIVACY_REGEX);
   if (matches && matches.length > 0) {
     privacyHits.push({ file: path.relative(ROOT_DIR, fp), matches: Array.from(new Set(matches)) });
@@ -118,6 +121,31 @@ vm.runInNewContext(dataSrc, sandbox);
 const DATA = sandbox.window.OPENCET_DATA;
 const GLOSSARY = sandbox.window.CET_GLOSSARY;
 const LEMMA_MAP = sandbox.window.CET_LEMMA_MAP;
+const BEDTIME_TRACKS = sandbox.window.BEDTIME_TRACKS;
+
+function assertListeningDrill(dr, ctx) {
+  assertNonEmptyStr(dr.audioSrc, `${ctx}.audioSrc`);
+  assertNonEmptyStr(dr.durationLabel, `${ctx}.durationLabel`);
+  const mp3Path = path.join(ROOT_DIR, dr.audioSrc);
+  if (!fs.existsSync(mp3Path)) throw new Error(`FAIL: 缺少听力音频文件 ${dr.audioSrc}`);
+  const buf = fs.readFileSync(mp3Path);
+  if (buf.length < 20 * 1024) throw new Error(`FAIL: 听力音频文件过小 ${dr.audioSrc} (${buf.length}B)`);
+  if (buf[0] !== 0xff || buf[1] !== 0xf3) {
+    throw new Error(`FAIL: 听力音频 ${dr.audioSrc} 帧头非 0xFF 0xF3`);
+  }
+  if (!Array.isArray(dr.transcript) || dr.transcript.length === 0) {
+    throw new Error(`FAIL: ${ctx} 缺少逐句双语 transcript`);
+  }
+  let hasKey = false;
+  dr.transcript.forEach((ln, li) => {
+    assertNonEmptyStr(ln.speaker, `${ctx}.transcript[${li}].speaker`);
+    assertNonEmptyStr(ln.en, `${ctx}.transcript[${li}].en`);
+    assertHasChinese(ln.zh, `${ctx}.transcript[${li}].zh`);
+    if (ln.isKey) hasKey = true;
+  });
+  if (!hasKey) throw new Error(`FAIL: ${ctx}.transcript 必须标出至少 1 句 isKey: true`);
+  assertDrill(dr, ctx);
+}
 
 function assertNonEmptyStr(val, ctx) {
   if (typeof val !== 'string' || val.trim().length === 0) {
@@ -177,6 +205,10 @@ s2.sec2B.signalGroups.forEach((g) => g.items.forEach((it) => {
   assertNonEmptyStr(it.en, '听力信号.en');
   assertHasChinese(it.zh, '听力信号.zh');
 }));
+if (!Array.isArray(s2.sec2B.drills) || s2.sec2B.drills.length !== 3) {
+  throw new Error('FAIL: 阶段2 sec2B 听力盲听实战题必须为 3 题');
+}
+s2.sec2B.drills.forEach((d) => assertListeningDrill(d, `stage2[${d.id}]`));
 s2.sec2D.patterns.forEach((pt, i) => {
   assertNonEmptyStr(pt.en, `2-4句法[${i}].en`);
   assertHasChinese(pt.zh, `2-4句法[${i}].zh`);
@@ -244,8 +276,54 @@ s4.sec4D.hardVsPlain.forEach((row, i) => {
 // Stage 5
 const s5 = DATA.stage5;
 if (s5.sec5A.drills.length !== 2) throw new Error('FAIL: 阶段5听力预判题必须为 2 题');
-s5.sec5A.drills.forEach((d) => assertDrill(d, `stage5[${d.id}]`));
+s5.sec5A.drills.forEach((d) => assertListeningDrill(d, `stage5[${d.id}]`));
 if (s5.sec5C.feynman.length !== 6) throw new Error('FAIL: 费曼自检必须为 6 问');
+
+// 🌙 睡前磨耳朵 5 轨专辑与音频完整性校验
+if (!Array.isArray(BEDTIME_TRACKS) || BEDTIME_TRACKS.length !== 5) {
+  throw new Error(`FAIL: BEDTIME_TRACKS 必须包含 5 轨，实际 ${BEDTIME_TRACKS ? BEDTIME_TRACKS.length : 0}`);
+}
+BEDTIME_TRACKS.forEach((tr, ti) => {
+  assertNonEmptyStr(tr.id, `BEDTIME_TRACKS[${ti}].id`);
+  assertHasChinese(tr.title, `BEDTIME_TRACKS[${ti}].title`);
+  assertHasChinese(tr.subtitle, `BEDTIME_TRACKS[${ti}].subtitle`);
+  assertNonEmptyStr(tr.durationLabel, `BEDTIME_TRACKS[${ti}].durationLabel`);
+  assertNonEmptyStr(tr.audioSrc, `BEDTIME_TRACKS[${ti}].audioSrc`);
+  const trPath = path.join(ROOT_DIR, tr.audioSrc);
+  if (!fs.existsSync(trPath)) throw new Error(`FAIL: 缺少睡前音频文件 ${tr.audioSrc}`);
+  const trBuf = fs.readFileSync(trPath);
+  if (trBuf.length < 20 * 1024) throw new Error(`FAIL: 睡前音频文件过小 ${tr.audioSrc} (${trBuf.length}B)`);
+  if (trBuf[0] !== 0xff || trBuf[1] !== 0xf3) {
+    throw new Error(`FAIL: 睡前音频 ${tr.audioSrc} 帧头非 0xFF 0xF3`);
+  }
+  if (tr.audioSrc !== 'audio/bedtime_03_listening.mp3') {
+    if (trBuf[2] !== 0x88 || trBuf[3] !== 0xc4 || trBuf.subarray(13, 17).toString('ascii') !== 'Xing') {
+      throw new Error(`FAIL: 16kHz 睡前音频 ${tr.audioSrc} 缺少标准 Xing 帧头`);
+    }
+  }
+  if (!Array.isArray(tr.lyrics) || tr.lyrics.length === 0) {
+    throw new Error(`FAIL: BEDTIME_TRACKS[${ti}] 缺少双语字幕 lyrics`);
+  }
+  tr.lyrics.forEach((ly, li) => {
+    assertNonEmptyStr(ly.en, `BEDTIME_TRACKS[${ti}].lyrics[${li}].en`);
+    assertHasChinese(ly.zh, `BEDTIME_TRACKS[${ti}].lyrics[${li}].zh`);
+  });
+});
+
+// 基础设施与构建脚本一致性断言
+const bridgeSrc = fs.readFileSync(BRIDGE_PATH, 'utf8');
+if (!bridgeSrc.includes("'.mp3': 'audio/mpeg'") || !bridgeSrc.includes('Accept-Ranges') || !bridgeSrc.includes('206')) {
+  throw new Error('FAIL: scripts/dsh_bridge_server.js 必须支持 .mp3 MIME 与 HTTP Range (206)');
+}
+const wfPath = path.join(ROOT_DIR, '.github', 'workflows', 'pages.yml');
+const wfSrc = fs.readFileSync(wfPath, 'utf8');
+if (!wfSrc.includes('needs: build') || !wfSrc.includes('cp -r audio _site/audio') || !wfSrc.includes('"audio/**"')) {
+  throw new Error('FAIL: .github/workflows/pages.yml 必须保留双 Job 架构并包含 audio/** 部署');
+}
+const portableSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'build_portable.py'), 'utf8');
+if (!portableSrc.includes('CET_EMBEDDED_AUDIO')) {
+  throw new Error('FAIL: scripts/build_portable.py 必须内联嵌入 CET_EMBEDDED_AUDIO');
+}
 
 Object.keys(GLOSSARY).forEach((k) => {
   const g = GLOSSARY[k];
@@ -254,7 +332,7 @@ Object.keys(GLOSSARY).forEach((k) => {
   assertHasChinese(g.zh, `CET_GLOSSARY[${k}].zh`);
   assertHasChinese(g.usage, `CET_GLOSSARY[${k}].usage`);
 });
-console.log(`PASS: 五大阶段双语与结构完整性断言全部通过（16熟词僻义 + 45核心词 + 10组替换 + 7句骨架 + 3篇范文 + 10道实战题 + ${Object.keys(GLOSSARY).length} 词典词条）。\n`);
+console.log(`PASS: 五大阶段双语与结构完整性断言全部通过（16熟词僻义 + 45核心词 + 10组替换 + 7句骨架 + 3篇范文 + 13道实战题 + 5轨睡前音频 + 10个合法MP3 + ${Object.keys(GLOSSARY).length} 词典词条）。\n`);
 
 // 5. 全站非基础英文词汇 100.00% 离线词典覆盖率审计
 console.log('=== 5. 全站非基础英文词汇 100.00% 离线词典覆盖率审计 ===');
@@ -325,7 +403,7 @@ function resolveLemma(word) {
 const collectedWords = new Set();
 function walkStrings(node, pathKey = '') {
   if (typeof node === 'string') {
-    if (/(^|\.)(id|phonetic|pos|tag|time|category|suffixes)$/.test(pathKey)) return;
+    if (/(^|\.)(id|phonetic|pos|tag|time|category|suffixes|audioSrc|durationLabel|speaker)$/.test(pathKey)) return;
     const matches = node.match(/[A-Za-z]+/g) || [];
     for (const m of matches) {
       const lw = m.toLowerCase();
@@ -359,33 +437,37 @@ if (missingWords.length > 0) {
 }
 console.log('PASS: 全站非基础英文词汇 100.00% 覆盖（0 缺失）！\n');
 
-// 6. 练习译文默认隐藏、旧缓存迁移与双引擎真人发音渲染断言
-console.log('=== 6. 练习译文默认隐藏与双引擎真人发音断言 ===');
-for (const reqId of ['vocabSpeakUsBtn', 'vocabSpeakUkBtn', 'vocabAutoSpeakBtn', 'vocabSpeakContextBtn']) {
+// 6. 练习译文默认隐藏、盲听录音、睡前 5 轨播放器与双引擎真人发音断言
+console.log('=== 6. 练习译文默认隐藏、盲听录音与睡前播放器断言 ===');
+for (const reqId of ['vocabSpeakUsBtn', 'vocabSpeakUkBtn', 'vocabAutoSpeakBtn', 'vocabSpeakContextBtn', 'btnBedtimePlayer', 'bedtimeOverlay', 'bedtimeLyricsBox', 'bedtimePlaylist', 'bedtimeTimerGroup']) {
   if (!htmlSrc.includes(`id="${reqId}"`)) {
-    throw new Error(`FAIL: index.html 缺少发音控件 #${reqId}`);
+    throw new Error(`FAIL: index.html 缺少关键控件 #${reqId}`);
   }
 }
 if (!htmlSrc.includes('练习译文：默认隐藏')) {
   throw new Error('FAIL: index.html 顶栏按钮默认文案必须为 "练习译文：默认隐藏"');
 }
-if (!appSrc.includes('drillTransDefaultV2: true') || !appSrc.includes('revealedDrills: {}')) {
-  throw new Error('FAIL: js/app.js 缺少 drillTransDefaultV2 / revealedDrills 默认配置');
+if (!appSrc.includes('drillTransDefaultV2: true') || !appSrc.includes('revealedDrills: {}') || !appSrc.includes('revealedTranscripts: {}') || !appSrc.includes('bedtimeFinished: {}')) {
+  throw new Error('FAIL: js/app.js 缺少默认状态字段 (drillTransDefaultV2 / revealedDrills / revealedTranscripts / bedtimeFinished)');
 }
 if (!appSrc.includes('function playWordAudio(') || !appSrc.includes('https://dict.youdao.com/dictvoice?audio=') || !appSrc.includes('speechSynthesis')) {
   throw new Error('FAIL: js/app.js 缺少双引擎 playWordAudio 实现');
 }
+if (!appSrc.includes('function resolveAudioSrc(') || !appSrc.includes('mediaSession')) {
+  throw new Error('FAIL: js/app.js 缺少 resolveAudioSrc 或 mediaSession 锁屏控制');
+}
 
-// 在模拟 DOM 沙盒中验证：1）旧缓存迁移；2）默认隐藏练习译文；3）发音按钮渲染
+// 在模拟 DOM 沙盒中验证：迁移 / 译文默认隐藏 / 盲听隐原文 / 睡前播放器 / 定时暂停静音 / 三方音频互斥
 const els = {};
 const htmlIds = [...htmlSrc.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
 function makeMockEl(id) {
+  const listeners = {};
   return {
     id,
     innerHTML: '',
     textContent: '',
     value: '',
-    hidden: false,
+    hidden: id === 'bedtimeOverlay' || id === 'bedtimeLyricsBox' || id === 'vocabOverlay' || id === 'bedtimeSleepCountdown',
     style: {},
     attributes: {},
     classList: {
@@ -404,7 +486,13 @@ function makeMockEl(id) {
     },
     setAttribute(k, v) { this.attributes[k] = String(v); },
     getAttribute(k) { return this.attributes[k] || null; },
-    addEventListener() {},
+    addEventListener(ev, fn) {
+      if (!listeners[ev]) listeners[ev] = [];
+      listeners[ev].push(fn);
+    },
+    _trigger(ev, payload) {
+      (listeners[ev] || []).forEach((fn) => fn(payload || { target: this, currentTarget: this }));
+    },
     querySelectorAll() { return []; },
     querySelector() { return null; },
     closest() { return null; },
@@ -439,11 +527,42 @@ const docMock = {
   addEventListener() {},
   createElement(tag) { return makeMockEl(tag); }
 };
+const audioInstances = [];
+class MockAudio {
+  constructor() {
+    this.src = '';
+    this.paused = true;
+    this.muted = false;
+    this.currentTime = 0;
+    this.duration = 65;
+    this.playbackRate = 1;
+    audioInstances.push(this);
+  }
+  play() {
+    this.paused = false;
+    if (this.onplaying) this.onplaying();
+    return Promise.resolve();
+  }
+  pause() {
+    this.paused = true;
+    if (this.onpause) this.onpause();
+  }
+}
+const intervals = {};
+let nextIntervalId = 1;
+const mediaSessionMock = {
+  metadata: null,
+  playbackState: 'none',
+  handlers: {},
+  setActionHandler(name, fn) { this.handlers[name] = fn; }
+};
 const winMock = {
   document: docMock,
   location: { protocol: 'http:', origin: 'http://127.0.0.1:8097', pathname: '/', hash: '' },
   history: { replaceState(_a, _b, url) { winMock.location.hash = url; } },
-  navigator: { userAgent: 'Mozilla/5.0' },
+  navigator: { userAgent: 'Mozilla/5.0', onLine: true, mediaSession: mediaSessionMock },
+  MediaMetadata: function (meta) { return meta; },
+  Audio: MockAudio,
   localStorage: {
     getItem(k) { return Object.prototype.hasOwnProperty.call(lsMockStore, k) ? lsMockStore[k] : null; },
     setItem(k, v) { lsMockStore[k] = String(v); },
@@ -455,8 +574,8 @@ const winMock = {
   addEventListener() {},
   setTimeout: () => 1,
   clearTimeout() {},
-  setInterval: () => 1,
-  clearInterval() {},
+  setInterval: (fn) => { const id = nextIntervalId++; intervals[id] = fn; return id; },
+  clearInterval: (id) => { delete intervals[id]; },
   TextEncoder, TextDecoder,
   btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
   atob: (s) => Buffer.from(s, 'base64').toString('binary'),
@@ -486,10 +605,106 @@ for (const stNum of [1, 2, 3, 5]) {
     throw new Error(`FAIL: stage-${stNum} 练习演练未默认隐藏译文或缺少单题展开按钮`);
   }
 }
+for (const stNum of [2, 5]) {
+  const htmlOut = els[`stage-${stNum}`].innerHTML;
+  if (!htmlOut.includes('listen-player') || !htmlOut.includes('data-listen-toggle=') || !htmlOut.includes('is-hidden-transcript') || !htmlOut.includes('data-toggle-transcript=')) {
+    throw new Error(`FAIL: stage-${stNum} 听力实战缺少盲听播放器或未默认隐藏听力原文与提问`);
+  }
+}
 for (const stNum of [1, 4, 5]) {
   const htmlOut = els[`stage-${stNum}`].innerHTML;
   if (!htmlOut.includes('data-speak-word=')) {
     throw new Error(`FAIL: stage-${stNum} 词表缺少快捷发音按钮 [data-speak-word]`);
   }
 }
-console.log('PASS: 旧缓存一次性迁移、五大阶段练习译文默认隐藏、单题展开按钮与词表发音按钮渲染断言全部通过！');
+for (const stNum of [4, 5]) {
+  if (!els[`stage-${stNum}`].innerHTML.includes('bedtime-entry-card')) {
+    throw new Error(`FAIL: stage-${stNum} 页首缺少睡前磨耳朵入口卡片`);
+  }
+}
+
+// 校验 resolveAudioSrc 优先使用离线内嵌音频
+if (winMock.resolveAudioSrc('audio/drill_l1.mp3') !== 'audio/drill_l1.mp3') {
+  throw new Error('FAIL: resolveAudioSrc 默认路径返回值异常');
+}
+winMock.CET_EMBEDDED_AUDIO = { 'audio/drill_l1.mp3': 'data:audio/mpeg;base64,MOCK' };
+if (winMock.resolveAudioSrc('audio/drill_l1.mp3') !== 'data:audio/mpeg;base64,MOCK') {
+  throw new Error('FAIL: resolveAudioSrc 未优先返回 CET_EMBEDDED_AUDIO');
+}
+delete winMock.CET_EMBEDDED_AUDIO;
+
+// 校验盲听作答后自动展开原文 + 关键句高亮 + 解析
+els.mainWrap._trigger('click', {
+  target: {
+    closest: (sel) => (sel === '[data-drill-id]' ? { getAttribute: (a) => (a === 'data-drill-id' ? 's5_l1' : '1') } : null)
+  }
+});
+const s5AfterAns = els['stage-5'].innerHTML;
+const s5Drill1Slice = s5AfterAns.slice(s5AfterAns.indexOf('id="drill-s5_l1"'), s5AfterAns.indexOf('id="drill-s5_l2"'));
+if (s5Drill1Slice.includes('is-hidden-transcript') || !s5Drill1Slice.includes('transcript-line is-key') || !s5Drill1Slice.includes('drill-explain open')) {
+  throw new Error('FAIL: 听力题作答后未自动展开英文原文、关键句高亮或逐项解析');
+}
+
+// 校验播放听力真题后，开启睡前播放器必须暂停听力真题（互斥）+ 定时关闭 + MediaSession
+els.mainWrap._trigger('click', {
+  target: {
+    closest: (sel) => (sel === '[data-listen-toggle]' ? { getAttribute: () => 'l1' } : null)
+  }
+});
+const listenAudio = audioInstances[audioInstances.length - 1];
+if (!listenAudio || listenAudio.paused !== false || !listenAudio.src.endsWith('audio/drill_l1.mp3')) {
+  throw new Error('FAIL: 点击播放听力真题未能启动 Audio 实例');
+}
+
+els.btnBedtimePlayer._trigger('click');
+if (els.bedtimeOverlay.hidden !== false || els.bedtimeLyricsBox.hidden !== true) {
+  throw new Error('FAIL: 打开 #bedtimeOverlay 后状态或默认折叠字幕状态异常');
+}
+for (let ti = 0; ti < 5; ti += 1) {
+  if (!els.bedtimePlaylist.innerHTML.includes(`data-bedtime-idx="${ti}"`)) {
+    throw new Error(`FAIL: #bedtimePlaylist 缺少第 ${ti + 1} 轨`);
+  }
+}
+
+els.btnBedtimePlayPause._trigger('click');
+const bedtimeAudio = audioInstances[audioInstances.length - 1];
+if (listenAudio.paused !== true || bedtimeAudio.paused !== false || !bedtimeAudio.src.endsWith('audio/bedtime_01_vocab_a.mp3')) {
+  throw new Error('FAIL: 睡前播放器启动时未与听力真题互斥暂停，或未播放第 1 轨');
+}
+if (!mediaSessionMock.metadata || !mediaSessionMock.handlers.nexttrack) {
+  throw new Error('FAIL: 睡前播放器未注册 navigator.mediaSession 元数据与锁屏切歌回调');
+}
+
+// 校验睡前字幕展开与 10 分钟定时倒计时到期自动暂停+静音
+els.btnBedtimeToggleLyrics._trigger('click');
+if (els.bedtimeLyricsBox.hidden !== false || !els.bedtimeLyricsList.innerHTML.includes('cet-word')) {
+  throw new Error('FAIL: 展开睡前同步双语文字失败或缺少 .cet-word 点词查词标记');
+}
+els.bedtimeTimerGroup._trigger('click', {
+  target: { closest: (sel) => (sel === '[data-sleep-timer]' ? { getAttribute: () => '10' } : null) }
+});
+if (els.bedtimeSleepCountdown.hidden !== false || !els.bedtimeSleepCountdown.textContent.includes('10:00')) {
+  throw new Error('FAIL: 选择 10 分钟睡眠定时后未显示 10:00 倒计时');
+}
+const activeTimerId = Object.keys(intervals)[0];
+for (let sec = 0; sec < 600; sec += 1) {
+  if (intervals[activeTimerId]) intervals[activeTimerId]();
+}
+if (bedtimeAudio.paused !== true || bedtimeAudio.muted !== true || els.bedtimeSleepCountdown.hidden !== true) {
+  throw new Error('FAIL: 睡眠定时倒计时归零后未自动暂停并静音');
+}
+
+// 校验「播完本首」定时触发 onended 后标记已听完并暂停静音
+els.btnBedtimePlayPause._trigger('click');
+if (bedtimeAudio.muted !== false || bedtimeAudio.paused !== false) {
+  throw new Error('FAIL: 再次点击开始磨耳朵后未能取消静音并恢复播放');
+}
+els.bedtimeTimerGroup._trigger('click', {
+  target: { closest: (sel) => (sel === '[data-sleep-timer]' ? { getAttribute: () => 'track' } : null) }
+});
+bedtimeAudio.onended();
+if (bedtimeAudio.paused !== true || bedtimeAudio.muted !== true || !els.bedtimePlaylist.innerHTML.includes('✓ 已听完')) {
+  throw new Error('FAIL: 播完本首定时结束后未暂停静音或未标记 ✓ 已听完');
+}
+
+console.log('PASS: 旧缓存一次性迁移、五大阶段译文默认隐藏、听力真盲听、5轨睡前磨耳朵、音频互斥、睡眠定时与锁屏控制断言全部通过！');

@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "css/**"
       - "js/**"
+      - "audio/**"
       - "docs/demo/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -33,6 +34,7 @@ jobs:
           cp index.html _site/index.html
           cp -r css _site/css
           cp -r js _site/js
+          cp -r audio _site/audio
           cp docs/demo/index.html _site/demo/index.html
           touch _site/.nojekyll
 
