@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="x5-page-mode" content="default">
+  <title>OpenCET · 四六级全周期双语通关讲义</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="header-bar">
+      <div class="header-title-wrap">
+        <h1 class="site-title">OpenCET · 四六级全周期双语通关讲义</h1>
+        <span class="save-status" id="saveStatus" aria-live="polite" title="五通道实时持久化：localStorage / IndexedDB / Cookie / 网址Hash / 窗口缓存">✓ 进度已实时保存</span>
+      </div>
+      <div class="header-actions">
+        <div class="syllabus-switch" role="group" aria-label="考纲切换">
+          <button type="button" class="syllabus-btn active" id="btnCet6" data-cet-level="cet6" aria-pressed="true">CET-6</button>
+          <button type="button" class="syllabus-btn" id="btnCet4" data-cet-level="cet4" aria-pressed="false">CET-4</button>
+        </div>
+        <label class="exam-date-wrap" title="可选填写目标考试日期，自动计算距考天数并高亮推荐复习阶段（不填也可直接学）">
+          <span class="exam-date-label">目标考试日</span>
+          <input type="date" class="exam-date-input" id="targetExamDateInput" aria-label="我的目标考试日">
+          <span class="exam-countdown-badge" id="examCountdownBadge" hidden></span>
+        </label>
+        <button type="button" class="text-btn" id="btnDrillTransToggle" aria-pressed="false" aria-label="切换练习译文显示或默认隐藏">练习译文：默认隐藏</button>
+        <span class="btn-sep" aria-hidden="true">/</span>
+        <button type="button" class="text-btn ai-header-btn" id="btnAiDrawer" aria-label="打开 AI 助教">🤖 AI 助教</button>
+        <span class="btn-sep" aria-hidden="true">/</span>
+        <button type="button" class="text-btn" id="btnProgressModal" aria-label="打开进度码备份与恢复">💾 进度码</button>
+        <span class="btn-sep" aria-hidden="true">/</span>
+        <button type="button" class="text-btn" id="btnThemeToggle" aria-label="切换护眼暗色或亮色主题">护眼暗色</button>
+        <span class="btn-sep" aria-hidden="true">/</span>
+        <button type="button" class="text-btn" id="btnPrint" aria-label="打印考前速记单">打印速记单</button>
+      </div>
+    </div>
+
+    <nav class="desktop-step-nav" id="desktopNav" aria-label="五大备考阶段导航">
+      <button type="button" class="step-tab active" data-stage="1">
+        <span class="step-label">1.长线筑基</span>
+        <span class="step-sub">90~180天</span>
+        <span class="step-rec" aria-hidden="true">推荐</span>
+        <span class="step-check" aria-hidden="true">✓</span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button type="button" class="step-tab" data-stage="2">
+        <span class="step-label">2.半程强化</span>
+        <span class="step-sub">45~90天</span>
+        <span class="step-rec" aria-hidden="true">推荐</span>
+        <span class="step-check" aria-hidden="true">✓</span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button type="button" class="step-tab" data-stage="3">
+        <span class="step-label">3.考前1月</span>
+        <span class="step-sub">15~30天</span>
+        <span class="step-rec" aria-hidden="true">推荐</span>
+        <span class="step-check" aria-hidden="true">✓</span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button type="button" class="step-tab" data-stage="4">
+        <span class="step-label">4.考前1周</span>
+        <span class="step-sub">3~7天</span>
+        <span class="step-rec" aria-hidden="true">推荐</span>
+        <span class="step-check" aria-hidden="true">✓</span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button type="button" class="step-tab" data-stage="5">
+        <span class="step-label">5.考前2天</span>
+        <span class="step-sub">≤48小时</span>
+        <span class="step-rec" aria-hidden="true">推荐</span>
+        <span class="step-check" aria-hidden="true">✓</span>
+      </button>
+    </nav>
+
+    <div class="scroll-resume-banner" id="scrollResumeBanner" hidden>
+      <span class="scroll-resume-text" id="scrollResumeText">📍 已自动回到上次学习位置</span>
+      <div class="scroll-resume-actions">
+        <button type="button" class="mini-btn scroll-resume-top-btn" id="btnResumeScrollTop">回到顶部</button>
+        <button type="button" class="scroll-resume-close" id="btnCloseScrollResume" aria-label="关闭位置提示">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap" id="mainWrap">
+    <div class="wechat-warn-banner no-print" id="wechatWarnBanner" hidden>
+      <div class="wechat-warn-text" id="wechatWarnText">
+        ⚠️ <strong>微信聊天内直接打开是临时页面，退回聊天会丢进度！</strong>请点右上角「···」→ 选「用 QQ浏览器 打开」并添加书签！
+      </div>
+      <div class="wechat-warn-actions">
+        <button type="button" class="mini-btn wechat-warn-code-btn" id="btnWechatOpenCode">💾 进度码</button>
+        <button type="button" class="wechat-warn-close" id="btnCloseWechatWarn" aria-label="关闭环境防丢提醒">✕</button>
+      </div>
+    </div>
+
+    <div class="study-guide-bar no-print" id="studyGuideBar"></div>
+
+    <div class="print-doc-header">
+      <h1 id="printDocTitle">OpenCET · 四六级考前速记单（全双语版）</h1>
+      <p id="printDocSubtitle">7句万能写作骨架 / 10组整块换词口诀 / 个人生词扫盲 / 费曼6问 / 考场逐分钟时间轴</p>
+    </div>
+
+    <section class="stage-panel active" id="stage-1" aria-label="阶段一：长线筑基期"></section>
+    <section class="stage-panel" id="stage-2" aria-label="阶段二：半程强化期"></section>
+    <section class="stage-panel" id="stage-3" aria-label="阶段三：考前一个月突破期"></section>
+    <section class="stage-panel" id="stage-4" aria-label="阶段四：考前一周决战期"></section>
+    <section class="stage-panel" id="stage-5" aria-label="阶段五：考前两天极限冲刺期"></section>
+  </main>
+
+  <nav class="mobile-bottom-nav no-print" id="mobileNav" aria-label="手机端五阶段拇指导航">
+    <button type="button" class="mob-tab active" data-stage="1">
+      <span class="mob-title">1.长线筑基</span>
+      <span class="mob-sub">90~180天</span>
+    </button>
+    <button type="button" class="mob-tab" data-stage="2">
+      <span class="mob-title">2.半程强化</span>
+      <span class="mob-sub">45~90天</span>
+    </button>
+    <button type="button" class="mob-tab" data-stage="3">
+      <span class="mob-title">3.考前1月</span>
+      <span class="mob-sub">15~30天</span>
+    </button>
+    <button type="button" class="mob-tab" data-stage="4">
+      <span class="mob-title">4.考前1周</span>
+      <span class="mob-sub">3~7天</span>
+    </button>
+    <button type="button" class="mob-tab" data-stage="5">
+      <span class="mob-title">5.考前2天</span>
+      <span class="mob-sub">≤48小时</span>
+    </button>
+  </nav>
+
+  <!-- 点词即查 + 单词卡内原地多轮 AI 对话气泡 -->
+  <div class="vocab-overlay no-print" id="vocabOverlay" hidden aria-hidden="true">
+    <div class="vocab-backdrop" id="vocabBackdrop"></div>
+    <div class="vocab-sheet vocab-sheet-rich" role="dialog" aria-modal="true" aria-labelledby="vocabWordTitle">
+      <div class="vocab-sheet-header">
+        <div class="vocab-word-head">
+          <span class="vocab-word-main" id="vocabWordTitle"></span>
+          <span class="vocab-phonetic" id="vocabPhonetic"></span>
+          <span class="vocab-pos" id="vocabPos"></span>
+        </div>
+        <button type="button" class="vocab-close-btn" id="vocabCloseBtn" aria-label="关闭词汇注解">✕</button>
+      </div>
+      <div class="vocab-speak-bar" id="vocabSpeakBar">
+        <button type="button" class="mini-btn vocab-accent-btn" id="vocabSpeakUsBtn" aria-label="朗读美式发音">🔊 美音</button>
+        <button type="button" class="mini-btn vocab-accent-btn" id="vocabSpeakUkBtn" aria-label="朗读英式发音">🔉 英音</button>
+        <button type="button" class="mini-btn vocab-auto-speak-btn" id="vocabAutoSpeakBtn" aria-pressed="false">🎧 点词自动读：关</button>
+      </div>
+      <div class="vocab-sheet-body vocab-scroll-body">
+        <div class="vocab-zh" id="vocabZh"></div>
+        <div class="vocab-usage-box">
+          <div class="vocab-usage-label">句中搭配与非母语者避坑用法</div>
+          <div class="vocab-usage-text" id="vocabUsage"></div>
+        </div>
+        <div class="vocab-lemma-note" id="vocabLemmaNote"></div>
+        <div class="vocab-context-wrap" id="vocabContextWrap" hidden>
+          <div class="vocab-context-note" id="vocabContextNote"></div>
+          <button type="button" class="mini-btn vocab-speak-ctx-btn" id="vocabSpeakContextBtn" aria-label="朗读所在原句">🔊 朗读原句</button>
+        </div>
+
+        <button type="button" class="vocab-star-btn" id="vocabStarBtn" style="margin-top:10px;">⭐ 加入考前扫盲生词本</button>
+
+        <!-- 原地多轮 AI 对话气泡区 -->
+        <div class="vocab-ai-inline-box">
+          <div class="vocab-ai-inline-head">
+            <span class="vocab-ai-inline-title">🤖 单词卡原地 AI 对话</span>
+            <div class="vocab-ai-inline-meta">
+              <span class="vocab-ai-channel-pill" id="vocabAiChannelPill">检测通道中</span>
+              <button type="button" class="mini-btn" id="vocabAiClearBtn" title="清空当前词对话">清空</button>
+            </div>
+          </div>
+
+          <div class="vocab-quick-chips" id="vocabQuickChips">
+            <button type="button" class="vocab-chip-btn" data-vocab-ask="请结合原句语境，用大白话讲清这个词的意思和记忆点，并再造 2 个四六级真题风格双语例句。">🔍 结合原句造 2 个真题例句</button>
+            <button type="button" class="vocab-chip-btn" data-vocab-ask="非母语者在写作或翻译中用这个词最容易踩什么搭配/词性坑？请给 1 个错句对比 1 个正确写法。">⚠️ 写作/翻译最易踩的坑</button>
+            <button type="button" class="vocab-chip-btn" data-vocab-ask="这个词在四六级阅读中最常被同义替换成哪些词？请列出 3 个高频替换词并附简短辨析。">🧠 阅读高频同义替换辨析</button>
+          </div>
+
+          <div class="vocab-chat-log" id="vocabAiChatLog">
+            <div class="chat-empty-hint">点击上方快问胶囊，或在下方直接追问（自动带入单词所在原句上下文）。</div>
+          </div>
+
+          <div class="vocab-chat-input-row">
+            <input type="text" class="ai-input vocab-chat-input" id="vocabAiInput" placeholder="追问这个词的用法、搭配或例句...">
+            <button type="button" class="next-day-btn vocab-chat-send-btn" id="vocabAiSendBtn">发送</button>
+          </div>
+
+          <div class="vocab-chat-fallback-row">
+            <button type="button" class="mini-btn" id="vocabAiAppBtn">📱 复制并唤起免费 DeepSeek App</button>
+            <button type="button" class="mini-btn" id="vocabAiSettingsBtn">⚙️ 配置/免费教程</button>
+          </div>
+          <div class="progress-feedback" id="vocabAiFeedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 进度码备份 / 恢复 / 离线存档模态框 -->
+  <div class="vocab-overlay no-print" id="progressOverlay" hidden aria-hidden="true">
+    <div class="vocab-backdrop" id="progressBackdrop"></div>
+    <div class="vocab-sheet progress-sheet" role="dialog" aria-modal="true" aria-labelledby="progressModalTitle">
+      <div class="vocab-sheet-header">
+        <div class="vocab-word-head">
+          <span class="vocab-word-main" id="progressModalTitle">💾 学习进度备份与恢复</span>
+        </div>
+        <button type="button" class="vocab-close-btn" id="progressCloseBtn" aria-label="关闭进度码面板">✕</button>
+      </div>
+      <div class="vocab-sheet-body progress-sheet-body">
+        <div class="progress-summary-box" id="progressSummaryBox"></div>
+
+        <div class="progress-block">
+          <div class="progress-block-title">1. 一键复制当前进度码（防微信预览清零 / 跨设备同步）</div>
+          <div class="progress-code-preview" id="progressCodePreview" aria-label="当前进度码"></div>
+          <div class="progress-btn-row">
+            <button type="button" class="next-day-btn progress-primary-btn" id="btnCopyProgressCode">📋 复制进度码</button>
+          </div>
+          <div class="progress-feedback" id="copyCodeFeedback" aria-live="polite"></div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-block-title">2. 粘贴进度码立即恢复</div>
+          <textarea class="progress-input" id="progressRestoreInput" rows="3" placeholder="在此粘贴 OPENCET-v1:... 进度码，或含 #s=v1:... 的完整网址"></textarea>
+          <div class="progress-btn-row">
+            <button type="button" class="mini-btn progress-restore-btn" id="btnRestoreProgressCode">📥 恢复进度</button>
+          </div>
+          <div class="progress-feedback" id="restoreCodeFeedback" aria-live="polite"></div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-block-title">3. 导出带当前进度的离线 HTML 档案（API Key 绝不导出）</div>
+          <p class="progress-hint">将当前小节打卡、生词本、做题记录、已熟词汇和滚动位置直接封存到一个独立 HTML 文件中，打开即还原；个人 API Key 仅存本机，绝不写入任何导出文件或进度码。</p>
+          <div class="progress-btn-row">
+            <button type="button" class="mini-btn progress-export-btn" id="btnExportProgressHtml">⬇️ 下载带当前进度的 HTML</button>
+          </div>
+          <div class="progress-feedback" id="exportHtmlFeedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🤖 AI 助教抽屉（网页内对话 / 免费接入教程 / 通道与接口设置） -->
+  <div class="vocab-overlay no-print" id="aiOverlay" hidden aria-hidden="true">
+    <div class="vocab-backdrop" id="aiBackdrop"></div>
+    <div class="vocab-sheet ai-sheet" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+      <div class="vocab-sheet-header">
+        <div class="vocab-word-head">
+          <span class="vocab-word-main" id="aiModalTitle">🤖 OpenCET AI 助教</span>
+          <span class="ai-context-badge" id="aiContextBadge">自由提问</span>
+        </div>
+        <button type="button" class="vocab-close-btn" id="aiCloseBtn" aria-label="关闭 AI 助教抽屉">✕</button>
+      </div>
+
+      <div class="vocab-sheet-body ai-sheet-body">
+        <div class="ai-tabs" role="tablist" aria-label="AI 助教功能标签">
+          <button type="button" class="mini-btn ai-tab-btn active" role="tab" data-ai-tab="chat" id="aiTabBtnChat" aria-selected="true">💬 网页内对话</button>
+          <button type="button" class="mini-btn ai-tab-btn" role="tab" data-ai-tab="guide" id="aiTabBtnGuide" aria-selected="false">📖 免费接入教程</button>
+          <button type="button" class="mini-btn ai-tab-btn" role="tab" data-ai-tab="settings" id="aiTabBtnSettings" aria-selected="false">⚙️ 通道与接口设置</button>
+        </div>
+
+        <!-- Tab 1: 网页内对话 -->
+        <div class="ai-tab-panel" id="aiPanelChat">
+          <div class="ai-status-strip">
+            <span class="ai-dsh-badge" id="dshOriginBadge" hidden>🟢 已自动连接同源/桥接 DSH</span>
+            <span class="vocab-ai-channel-pill" id="aiDrawerChannelPill">通道检测中</span>
+          </div>
+          <div class="ai-prompt-box">
+            <div class="ai-prompt-head">
+              <label class="ai-field-label" for="aiPromptInput">提问内容（已自动带入题目/作文/生词上下文，可自由追问或修改）</label>
+              <div class="ai-prompt-head-btns">
+                <button type="button" class="mini-btn ai-copy-prompt-btn" id="btnCopyAiPrompt">📋 仅复制提问</button>
+                <button type="button" class="mini-btn ai-copy-prompt-btn" id="btnClearDrawerChat">🧹 清空对话</button>
+              </div>
+            </div>
+            <textarea class="ai-textarea" id="aiPromptInput" rows="4" placeholder="点击任意题目、翻译、作文或生词旁的「🤖」按钮会自动带入上下文，也可直接在此输入四六级问题..."></textarea>
+          </div>
+
+          <div class="ai-btn-row">
+            <button type="button" class="next-day-btn ai-send-btn" id="btnDrawerSend">🚀 发送并获取 AI 讲解</button>
+            <button type="button" class="mini-btn" id="btnDshStopPoll" hidden>⏹ 停止等待</button>
+            <button type="button" class="mini-btn" id="btnAiLaunchApp">📱 复制并唤起免费 DeepSeek App</button>
+            <button type="button" class="mini-btn" id="btnAiOpenWeb">🌐 打开 DeepSeek 网页版</button>
+          </div>
+          <div class="progress-feedback" id="aiDrawerFeedback" aria-live="polite"></div>
+
+          <div class="ai-chat-log" id="aiDrawerChatLog" hidden></div>
+          <div class="ai-btn-row" style="margin-top:8px;">
+            <button type="button" class="mini-btn" id="btnCopyAiReply" hidden>📋 复制最新回复</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: 免费 DS 账号 / DSH / 手机 App 接入教程 -->
+        <div class="ai-tab-panel" id="aiPanelGuide" hidden>
+          <div class="tutorial-block">
+            <h4>方案 A：电脑端零 API 费用接入（DSH 免费账号直连，推荐）</h4>
+            <ol class="tutorial-steps">
+              <li>在电脑安装并登录 <strong>DeepSeek Harness (DSH)</strong>，登录你的免费 DeepSeek 账号，无需购买任何 API Key。</li>
+              <li>在项目根目录运行本地桥接服务：<code>node scripts/dsh_bridge_server.js</code>（默认端口 <code>8097</code>）。</li>
+              <li>脚本会自动读取 <code>~/.dsh/workbench-v2/runtime-endpoint.json</code> 并建立同源 <code>/api/dsh-bridge/</code> 通道，打开 <code>http://127.0.0.1:8097</code> 即可直接在网页与单词卡内多轮对话。</li>
+              <li>也可直接在 DSH 工作台的 <code>/preview</code> 同源路径打开本讲义，系统自动走 <code>/api/workbench-v2/dialogue</code> 并读取 <code>item.summary</code> 回显回复。</li>
+            </ol>
+          </div>
+          <div class="tutorial-block">
+            <h4>方案 B：手机端零配置直用（DeepSeek 免费 App 一键唤起）</h4>
+            <ol class="tutorial-steps">
+              <li>手机安装官方免费 <strong>DeepSeek App</strong>，将本讲义保存至本地并用 <strong>QQ浏览器</strong> 打开（添加书签防丢失）。</li>
+              <li>点单词卡或题目旁的「📱 复制并唤起免费 DeepSeek App」，网页会先自动复制完整上下文提示词，再通过静默通道唤起 App（不会跳丢当前页面）。</li>
+              <li>切到 DeepSeek App 输入框长按「粘贴」发送，看完解析按系统返回键回到原复习位置即可。</li>
+            </ol>
+          </div>
+          <div class="tutorial-block">
+            <h4>方案 C：可选自填 API Key（仅存本机浏览器，绝对隐私隔离）</h4>
+            <ol class="tutorial-steps">
+              <li>在「⚙️ 通道与接口设置」填入兼容 OpenAI 格式的 Endpoint（如 DeepSeek 官方接口）与个人 API Key。</li>
+              <li>Key <strong>仅存储在浏览器独立的 <code>localStorage['opcet_ai_key_only']</code></strong>，绝不会写入 URL Hash <code>#s=</code>、进度码 <code>OPENCET-v1:</code>、Cookie 或导出的离线 HTML。</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Tab 3: 通道与接口设置 -->
+        <div class="ai-tab-panel" id="aiPanelSettings" hidden>
+          <div class="tutorial-block" style="margin-bottom:10px;">
+            <h4>1. DSH 本地桥接 / 同源工作台（免费 DS 账号通道）</h4>
+            <div class="ai-form-grid">
+              <div class="ai-field">
+                <label class="ai-field-label" for="dshApiBaseInput">DSH API / Bridge 地址</label>
+                <input type="text" class="ai-input" id="dshApiBaseInput" placeholder="/api/dsh-bridge 或 http://127.0.0.1:3000/api/workbench-v2">
+              </div>
+              <div class="ai-field">
+                <label class="ai-field-label" for="dshTargetInput">对话目标角色</label>
+                <input type="text" class="ai-input" id="dshTargetInput" placeholder="@coordinator">
+              </div>
+            </div>
+            <div class="ai-btn-row">
+              <button type="button" class="mini-btn" id="btnDshTest">🔌 测试 DSH / 桥接连接</button>
+            </div>
+            <div class="progress-feedback" id="aiDshFeedback" aria-live="polite"></div>
+          </div>
+
+          <div class="tutorial-block">
+            <h4>2. 可选 API 直连设置（仅存本机 localStorage['opcet_ai_key_only']）</h4>
+            <div class="ai-form-grid">
+              <div class="ai-field">
+                <label class="ai-field-label" for="aiEndpointInput">API Endpoint（兼容 OpenAI 格式）</label>
+                <input type="text" class="ai-input" id="aiEndpointInput" placeholder="https://api.deepseek.com/chat/completions">
+              </div>
+              <div class="ai-field">
+                <label class="ai-field-label" for="aiModelSelect">模型选择</label>
+                <select class="ai-input" id="aiModelSelect">
+                  <option value="deepseek-chat">deepseek-chat（快速讲解）</option>
+                  <option value="deepseek-reasoner">deepseek-reasoner（深度推理）</option>
+                </select>
+              </div>
+            </div>
+            <div class="ai-field" style="margin-top:8px;">
+              <label class="ai-field-label" for="aiApiKeyInput">API Key（仅保存在本机浏览器，绝不进进度码或任何导出文件）</label>
+              <input type="password" class="ai-input" id="aiApiKeyInput" autocomplete="off" placeholder="sk-...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <iframe id="aiDeepLinkFrame" title="DeepSeek App 静默唤起通道" style="display:none;width:0;height:0;border:0;" aria-hidden="true"></iframe>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
